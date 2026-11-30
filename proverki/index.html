@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Три книги и проверки — Диана Миронова</title>
+<meta name="description" content="Три книги по маркетингу, разобранные с Claude: проверка поста или рилса с галочками, промт для разбора своей книги и правило для CLAUDE.md.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Три книги и проверки">
+<meta property="og:description" content="Три книги по маркетингу, разобранные с Claude: проверка поста или рилса с галочками, промт для разбора своей книги и правило для CLAUDE.md.">
+<meta property="og:url" content="https://mironovadii.ru/proverki/">
+<meta property="og:image" content="https://mironovadii.ru/proverki/img/hero.webp">
+<link rel="icon" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Рабочий стол системы: молочная бумага, тёплый свет Claude снизу слева, холодный Codex сверху справа; окна стопкой по разделам */
+:root{--paper:#EFEBE5;--ink:#211713;--soft:#5E534B;--mute:#8C8178;--orange:#EE7A2E;--blue:#2A9FC9;--dark:#3A2C26;--violet:#7B6AD8;--green:#3FA772;--gold:#D9A23A;
+  --sel:rgba(42,159,201,.26);--line:rgba(33,23,19,.10);--glass:rgba(255,255,255,.66);
+  --sans:"Onest","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;font-family:var(--sans);color:var(--ink);font-size:15.5px;line-height:1.38;-webkit-font-smoothing:antialiased;
+  background-color:var(--paper);
+  background-image:radial-gradient(70% 55% at 0% 100%,rgba(238,122,46,.30),rgba(238,122,46,0) 70%),
+                   radial-gradient(65% 50% at 100% 0%,rgba(42,159,201,.26),rgba(42,159,201,0) 70%);
+  background-attachment:fixed;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 56px}
+main{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:34px}
+h1,h2,h3,p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+b,strong{font-weight:600}
+
+.menubar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:46px;padding:0 16px;background:rgba(255,255,255,.6);
+  border:1px solid rgba(255,255,255,.85);border-radius:15px;font-size:14px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.logo svg{width:17px;height:17px;fill:none;stroke:var(--orange);stroke-width:2.6;stroke-linecap:round}
+.badge{font:500 11.5px var(--mono);background:var(--ink);color:var(--paper);padding:2px 6px;border-radius:6px;font-style:normal}
+.where{font:400 12px var(--mono);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.where i{font-style:normal;color:var(--orange)}
+
+.hero{display:flex;flex-direction:column;gap:12px;padding-top:18px}
+h1{font-weight:600;font-size:46px;line-height:1.04;letter-spacing:-.04em;text-wrap:balance;max-width:16ch}
+.lead{font-size:17px;line-height:1.45;color:var(--soft);max-width:52ch}
+.sel{background:var(--sel);border-right:2.5px solid var(--blue);padding:0 .08em;margin:0 -.04em;border-radius:2px;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone}
+h2{font-weight:600;font-size:24px;line-height:1.15;letter-spacing:-.025em;text-wrap:balance}
+section{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+.tile{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:#fff;background:var(--t)}
+.tile svg{width:58%;height:58%;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tile.num{font:500 14px var(--mono);letter-spacing:-.02em}
+.t-claude{--t:var(--orange)}.t-codex{--t:var(--blue)}.t-dark{--t:var(--dark)}.t-violet{--t:var(--violet)}.t-green{--t:var(--green)}.t-gold{--t:var(--gold)}
+
+.dockbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);border-radius:20px;margin-top:6px}
+.dockbar .st{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.55)}
+.dockbar .tile{grid-row:1/3;width:44px;height:44px;border-radius:13px}
+.dockbar b{font:600 26px/1 var(--sans);letter-spacing:-.03em}
+.dockbar .st span{font-size:13px;color:var(--soft);line-height:1.25}
+
+.stage{position:relative;min-width:0}
+.cube{position:absolute;z-index:3;right:var(--r);top:var(--t);width:var(--w);height:auto;pointer-events:none}
+.win{position:relative;background:var(--glass);border:1px solid rgba(33,23,19,.09);border-radius:18px;overflow:hidden;height:100%}
+.tb{display:flex;align-items:center;gap:6px;padding:10px 15px;border-bottom:1px solid rgba(33,23,19,.08);font:500 12px var(--mono);color:var(--soft)}
+.tb i{flex:none;width:9px;height:9px;border-radius:50%;background:rgba(33,23,19,.16)}
+.tb i:first-child{background:var(--orange)}
+.tb span{margin-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb em{margin-left:auto;font-style:normal;white-space:nowrap;color:var(--mute);padding-left:8px}
+.wb{padding:14px 18px 16px}
+.win.cold .tb i:first-child,.win.fix .tb i:first-child{background:var(--blue)}
+.win.rm .tb i:first-child{background:var(--dark)}
+.win.hot{border-color:rgba(238,122,46,.45);background:rgba(255,255,255,.78)}
+.win.hot .tb{color:var(--orange)}
+.win.dark{background:#211814;border-color:#211814;color:#EDE6DE}
+.win.dark .tb{border-color:rgba(255,255,255,.09);color:#B9AEA4}.win.dark .tb i{background:rgba(255,255,255,.2)}.win.dark .tb i:first-child{background:var(--orange)}
+
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.dgrid .stage{display:flex;flex-direction:column}.dgrid .win{flex:1}
+.three .stage,.four .stage{display:flex;flex-direction:column}
+.three .win,.four .win{flex:1}
+.has-cube{padding-top:58px}
+
+.list{display:flex;flex-direction:column}
+.list li{position:relative;padding:8px 0 8px 18px;border-bottom:1px dashed rgba(33,23,19,.16);font-size:14.5px;line-height:1.35}
+.list li:last-child{border-bottom:0}
+.list li::before{content:"";position:absolute;left:2px;top:15px;width:7px;height:7px;border-radius:2px;background:var(--orange)}
+.win.rm .list li::before{background:var(--dark)}
+.win.fix .list li::before{background:var(--blue)}
+.win.dark .list li{border-color:rgba(255,255,255,.14)}
+
+.checks{display:flex;flex-direction:column}
+.checks li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed rgba(33,23,19,.16);font-size:14.5px;line-height:1.35}
+.checks li:last-child{border-bottom:0}
+.checks li::before{content:"";flex:none;width:16px;height:16px;margin-top:1px;border-radius:5px;border:2px solid var(--blue);background:rgba(255,255,255,.8)}
+.win.hot .checks li::before{border-color:var(--orange)}
+
+.rows li{display:flex;align-items:center;gap:13px;min-height:56px;padding:8px 0;border-bottom:1px dashed rgba(33,23,19,.16)}
+.rows li:last-child{border-bottom:0}
+.rows .tx{min-width:0;flex:1}
+.rows .tx b{display:block;font-size:15.5px;line-height:1.3}
+.rows .tx small{display:block;font-size:13.5px;color:var(--soft);line-height:1.35;margin-top:1px}
+.rows em{font:400 12px var(--mono);color:var(--mute);font-style:normal;white-space:nowrap;padding-left:8px}
+.rows .tile.num{font-size:13px}
+.new{font:500 11px var(--mono);color:var(--orange);border:1px solid var(--orange);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.pro{font:500 11px var(--mono);color:var(--violet);border:1px solid var(--violet);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:2px}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.duo{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;align-items:start}
+.side{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.6)}
+.side b{display:block;font-size:15.5px}
+.side p{font-size:14px;color:var(--soft);line-height:1.38;margin-top:2px}
+.line{display:flex;gap:12px;align-items:center;padding:12px 2px 6px;font-size:14.5px;line-height:1.4}
+.line .tile{width:30px;height:30px;border-radius:9px}
+
+.price{font:600 26px/1.1 var(--sans);letter-spacing:-.03em;margin-bottom:8px}
+.price span{display:block;font:400 12px var(--mono);color:var(--mute);letter-spacing:0;margin-top:5px}
+.win.dark .price span{color:#A39689}
+.cap{font:400 12px/1.45 var(--mono);color:var(--mute);margin-top:10px}
+.win.dark .cap{color:#A39689}
+
+.ask li{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed rgba(33,23,19,.16)}
+.ask li:last-child{border-bottom:0}
+.qn{font:500 13px var(--mono);color:var(--orange)}
+.qt{font-size:15px;line-height:1.35}
+.rec{font:500 12px var(--mono);color:var(--ink);background:var(--sel);border-right:2.5px solid var(--blue);padding:3px 8px;border-radius:3px;white-space:nowrap}
+
+/* уроки по модулям */
+.big{font:600 15px var(--sans);margin-bottom:12px}.big b{font-size:34px;letter-spacing:-.04em;margin-right:4px}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bars li{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr) 64px;gap:12px;align-items:center;font-size:14px}
+.bt{height:10px;border-radius:6px;background:rgba(33,23,19,.08);overflow:hidden}.bt i{display:block;height:100%;border-radius:6px;min-width:3px}
+.bars b{font:500 12.5px var(--mono);text-align:right;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font:400 12px var(--mono);color:var(--mute)}
+.legend>span{display:inline-flex;align-items:center;gap:7px}
+.mods{columns:2;column-gap:12px;margin-top:12px}
+.mods>.win{break-inside:avoid;margin-bottom:12px;height:auto;display:block}
+.lessons{display:flex;flex-direction:column}
+.ls{display:grid;grid-template-columns:20px 38px minmax(0,1fr) auto;gap:8px;align-items:start;padding:7px 0;border-top:1px dashed rgba(33,23,19,.13);font-size:14.5px;line-height:1.3}
+.lessons>.ls:first-child{border-top:0}
+.ls em,.subs em{font:400 11.5px var(--mono);font-style:normal;color:var(--mute);white-space:nowrap;padding-top:2px}
+.ln{font:500 12.5px var(--mono);color:var(--mute);padding-top:1px}
+.ls.todo .lt{font-weight:600}
+.ls.drop .lt,.ls.drop .ln{text-decoration:line-through;color:var(--mute)}
+.bx{width:18px;height:18px;border-radius:5px;border:2px solid rgba(33,23,19,.32);display:grid;place-items:center;background:rgba(255,255,255,.7);margin-top:-1px}
+.bx svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ls.ok .bx,.bx.on{background:var(--green);border-color:var(--green)}
+.ls.todo .bx{border-color:var(--orange)}
+.bx.s{width:13px;height:13px;border-radius:4px;border-width:1.6px;border-color:var(--blue);margin-top:2px}
+.subs ul{display:flex;flex-direction:column;gap:3px;padding:0 0 7px 66px;margin-top:-3px}
+.subs li{display:grid;grid-template-columns:13px minmax(0,1fr) auto;gap:8px;align-items:start;font-size:13px;line-height:1.3;color:var(--soft)}
+.win.cold .ls.todo .bx{border-color:var(--blue)}
+.win.prow .tb i:first-child{background:var(--violet)}
+.tb em small{font:inherit}
+.win.gift .tb i:first-child{background:var(--gold)}
+.win.cold .cap,.mods .cap{margin-top:8px}
+.vcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.vcol>b{display:block;font-size:15px;margin-bottom:4px;color:#fff}
+.done-list .ls{grid-template-columns:20px minmax(0,1fr)}
+.win.dark .ls{grid-template-columns:20px minmax(0,1fr) auto;border-color:rgba(255,255,255,.12);color:#EDE6DE}
+.win.dark .ls .bx{background:transparent;border-color:var(--orange)}
+.win.dark .ls em{color:#A39689}
+.tag{font:500 10.5px var(--mono);font-style:normal;padding:1px 5px;border-radius:4px;margin-left:4px;white-space:nowrap;vertical-align:1px;background:rgba(255,255,255,.12);color:#D8CEC4}
+.win.dark .ls .lt{font-weight:400}
+
+footer{font:400 12px/1.5 var(--mono);color:var(--mute);max-width:80ch}
+
+@media (max-width:980px){
+  .four,.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .three{grid-template-columns:1fr}
+  .dockbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pair{grid-template-columns:1fr}
+  .duo{grid-template-columns:1fr}
+  .mods{columns:1}
+  .vcols{grid-template-columns:1fr;gap:16px}
+  .bars li{grid-template-columns:minmax(0,1fr) 60px;row-gap:4px}
+  .bars .bt{grid-column:1/-1;grid-row:2}
+  .cube{width:var(--mw);top:var(--mt)}
+  .has-cube{padding-top:46px}
+  .three .stage.sc:not(:first-child){margin-top:58px}
+}
+@media (max-width:560px){
+  body{font-size:15px;line-height:1.32}
+  h1{font-size:32px}
+  h2{font-size:20px}
+  .four,.dgrid{grid-template-columns:1fr}
+  .where{display:none}
+  .ask li{grid-template-columns:22px 1fr;row-gap:5px}
+  .ask .rec{grid-column:2;justify-self:start;white-space:normal}
+  .rows em{display:none}
+  .keep .rows em{display:inline}
+  .ls{grid-template-columns:20px 34px minmax(0,1fr);row-gap:2px}
+  .ls em{grid-column:3}
+  .tb em .wh{display:none}
+  .subs ul{padding-left:62px}
+  .subs li{grid-template-columns:13px minmax(0,1fr)}
+  .subs em{grid-column:2}
+  .dockbar b{font-size:22px}
+}
+
+[hidden]{display:none!important}
+main{gap:44px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:12px;background:var(--orange);color:#fff;font:600 14.5px var(--sans);text-decoration:none;transition:transform .15s}
+.pill:hover{transform:translateY(-1px)}
+.pill.big{min-height:48px;padding:0 20px;font-size:15.5px}
+.pill.dark{background:var(--ink);color:var(--paper)}
+.pill.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(33,23,19,.22)}
+.pill.ghost2{background:rgba(255,255,255,.75);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(33,23,19,.14)}
+.pill.or{background:var(--orange)}
+.lnk{all:unset;cursor:pointer;font:500 13.5px var(--sans);color:var(--soft);border-bottom:1.5px dashed rgba(33,23,19,.3);padding-bottom:1px}
+.pill:focus-visible,.lnk:focus-visible,.seg-b:focus-visible,.reset:focus-visible,summary:focus-visible,.ck input:focus-visible+.box{outline:2.5px solid var(--blue);outline-offset:2px}
+.hero2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:center;padding-top:18px}
+.ht{display:flex;flex-direction:column;gap:16px}
+.hero2 h1{font-size:46px}
+.hero2 .lead{max-width:40ch}
+.hv{padding-top:58px}
+.win.pic .wb{padding:0}
+.hero-img{display:block;width:100%;height:auto}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.books{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.book{position:relative;perspective:1400px;min-height:100%}
+.inner{display:grid;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.book.is-back .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;display:flex;flex-direction:column;width:100%;border-radius:20px;background:#FBFAF8;border:1px solid rgba(33,23,19,.08);overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.art{height:230px;display:grid;place-items:center;padding:14px}
+.art img{max-height:205px;width:auto;max-width:92%;object-fit:contain;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.book:hover .art img{transform:translateY(-8px) rotate(-3deg) scale(1.03)}
+.t-or{background:radial-gradient(80% 80% at 50% 60%,rgba(238,122,46,.30),rgba(238,122,46,.08))}
+.t-bl{background:radial-gradient(80% 80% at 50% 60%,rgba(42,159,201,.30),rgba(42,159,201,.08))}
+.t-dk{background:radial-gradient(80% 80% at 50% 60%,rgba(58,44,38,.22),rgba(58,44,38,.06))}
+.bd{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.book h3{font-weight:600;font-size:24px;line-height:1.12;letter-spacing:-.025em}
+.au{font:400 12px/1.4 var(--mono);color:var(--soft)}
+.bd .row{margin-top:auto;padding-top:10px;justify-content:space-between}
+.back{padding:20px 18px 18px;gap:10px;transform:rotateY(180deg);background:#FBFAF8}
+.idea{font-size:16px;line-height:1.42}
+.back .chk{font-size:14px;color:var(--soft);line-height:1.4}
+.back .row{margin-top:auto;justify-content:space-between}
+.chk-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;border-radius:15px;background:rgba(33,23,19,.06)}
+.seg-b{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 10px;border-radius:11px;display:flex;gap:9px;align-items:center;min-width:0}
+.seg-b img{width:40px;height:40px;object-fit:contain;flex:none}
+.seg-b b{display:block;font:600 14px/1.2 var(--sans)}
+.seg-b small{display:block;font:400 11px var(--mono);color:var(--mute);margin-top:2px}
+.seg-b[aria-selected="true"]{background:#fff;box-shadow:0 0 0 1px rgba(33,23,19,.08)}
+.hint{font-size:14px;color:var(--soft);margin:12px 0 0}
+.ck{margin-top:4px;display:flex;flex-direction:column}
+.ck li{border-bottom:1px dashed rgba(33,23,19,.16)}
+.ck li:last-child{border-bottom:0}
+.ck label{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;cursor:pointer;font-size:15px;line-height:1.36}
+.ck input{position:absolute;opacity:0;width:1px;height:1px}
+.box{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--orange);background:#fff;display:grid;place-items:center;transition:transform .15s}
+.ck input:checked+.box{background:var(--green);border-color:var(--green);transform:scale(1.08)}
+.ck input:checked+.box::after{content:"";width:9px;height:5px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.ck input:checked~.q{color:var(--soft)}
+.score{position:sticky;top:16px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 18px 16px;border-radius:20px;background:#211814;color:#EDE6DE;text-align:center}
+.ring{width:150px;height:150px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11}
+.r0{stroke:rgba(255,255,255,.12)}
+.r1{stroke:var(--orange);stroke-linecap:round;transition:stroke-dashoffset .5s cubic-bezier(.2,.8,.2,1),stroke .3s}
+.r1.full{stroke:var(--green)}
+.ring-n{margin-top:-108px;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-n b{font:600 34px/1 var(--sans);letter-spacing:-.03em}
+.ring-n small{font:400 11px var(--mono);color:#A39689;margin-top:4px}
+.verdict{margin-top:34px;font:600 18px/1.25 var(--sans)}
+.score .pill.dark{background:rgba(255,255,255,.12);color:#fff}
+#miss{width:100%;text-align:left}
+#miss .list li{font-size:15px;color:var(--ink)}
+#miss .lab{font:500 11.5px var(--mono);color:var(--orange);letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+.reset{all:unset;cursor:pointer;font:500 12px var(--mono);color:#A39689;border-bottom:1px dashed #A39689}
+.make{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+.card{border-radius:20px;background:rgba(255,255,255,.7);border:1px solid rgba(33,23,19,.08);padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.m1{flex-direction:row;gap:16px;align-items:center}
+.m1>div{display:flex;flex-direction:column;gap:10px;align-items:flex-start;min-width:0}
+.m-img{width:170px;height:auto;flex:none}
+.card h3{font-weight:600;font-size:21px;line-height:1.15;letter-spacing:-.02em}
+.tip{font-size:15px;line-height:1.42;color:var(--soft)}
+.file{align-self:flex-start;font:500 12px var(--mono);background:var(--ink);color:var(--paper);padding:3px 8px;border-radius:7px}
+details{width:100%}
+summary{cursor:pointer;font:500 13.5px var(--sans);color:var(--soft);list-style:none;display:inline-block;border-bottom:1.5px dashed rgba(33,23,19,.3)}
+summary::-webkit-details-marker{display:none}
+details pre{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:#211814;color:#EDE6DE;font:400 12.5px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+h2.ph{font-size:30px;line-height:1.1;letter-spacing:-.03em;max-width:18ch;margin-bottom:8px}
+#prak{scroll-margin-top:70px}
+.pk-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:26px;align-items:center;padding:8px 6px}
+.pk-l{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.pk-l .tip{margin:0;max-width:46ch}
+.pk-list{display:flex;flex-direction:column;gap:7px}
+.pk-list li{position:relative;padding-left:26px;font-size:15px;line-height:1.36}
+.pk-list li::before{content:"";position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:6px;background:var(--orange)}
+.pk-list li::after{content:"";position:absolute;left:5px;top:6px;width:8px;height:4px;border-left:2.2px solid #fff;border-bottom:2.2px solid #fff;transform:rotate(-45deg)}
+.pk-dl{font:600 14.5px/1.4 var(--sans);padding:8px 12px;border-radius:10px;background:var(--sel);border-left:3px solid var(--blue)}
+.pk-proof{font:500 12.5px var(--mono);color:var(--mute)}
+.rep{border-radius:16px;background:#211814;color:#EDE6DE;overflow:hidden;box-shadow:0 22px 40px -24px rgba(33,23,19,.55);transform:rotate(1.2deg)}
+.rp-tb{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08);font:500 12px var(--mono);color:#B9AEA4}
+.rp-tb i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2)}.rp-tb i:first-child{background:var(--orange)}
+.rp-tb span{margin-left:8px}
+.rp{padding:12px 16px 16px;display:flex;flex-direction:column;gap:9px;font:400 13px/1.45 var(--mono)}
+.rp-h{color:#B9AEA4}
+.rp-y,.rp-n{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}
+.ic{width:18px;height:18px;border-radius:5px;display:grid;place-items:center;font:700 11px var(--sans);margin-top:1px}
+.rp-y .ic{background:var(--green);color:#fff}
+.rp-n .ic{background:var(--orange);color:#fff}
+.rp-n em{display:block;font-style:normal;color:#F2B184}
+.rp-f{color:#9FD8B6;padding-top:6px;border-top:1px dashed rgba(255,255,255,.14)}
+.rp-cap{font:400 12px var(--mono);color:var(--mute);margin-top:12px;text-align:center}
+.to-prak{align-self:flex-start;font:600 14.5px var(--sans);color:var(--orange);text-decoration:none;border-bottom:1.5px dashed var(--orange);margin-top:4px}
+@media (max-width:860px){.pk-grid{grid-template-columns:1fr}.rep{transform:none}h2.ph{font-size:26px}}
+.win.hot .tip{margin-bottom:12px}
+footer a{color:var(--soft)}
+.rv.pre{transform:translateY(16px);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.rv.pre.in{transform:none}
+.quiz{scroll-margin-top:16px}
+.q-lab{font:600 18px var(--sans);margin-bottom:10px}
+.pick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pick{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:12px 12px 16px;border-radius:20px;background:#FBFAF8;border:1px solid rgba(33,23,19,.08);transition:transform .2s,box-shadow .2s}
+.pick:hover{transform:translateY(-3px);box-shadow:0 10px 24px -14px rgba(33,23,19,.35)}
+.pick:focus-visible{outline:2.5px solid var(--blue);outline-offset:2px}
+.pk-art{display:grid;place-items:center;height:130px;border-radius:14px;margin-bottom:8px}
+.pk-art img{width:auto;height:112px;object-fit:contain;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.pick:hover .pk-art img{transform:translateY(-5px) rotate(-3deg)}
+.pk-tx{display:flex;flex-direction:column;gap:3px;padding:0 4px}
+.pk-tx b{font:600 19px/1.2 var(--sans);letter-spacing:-.02em}
+.pk-tx small{font:400 12px var(--mono);color:var(--mute)}
+.q-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px;align-items:stretch;padding:16px}
+.q-art{border-radius:16px;display:grid;place-items:center;min-height:240px}
+.q-art img{width:84%;height:auto;max-height:200px;object-fit:contain}
+.q-main{display:flex;flex-direction:column;gap:12px;min-width:0;padding:4px 4px 6px}
+.q-top{display:flex;justify-content:space-between;align-items:center;font:500 12.5px var(--mono);color:var(--mute)}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:22px;height:6px;border-radius:4px;background:rgba(33,23,19,.12)}
+.dots i.y{background:var(--green)}.dots i.n{background:var(--orange)}.dots i.cur{background:var(--ink)}
+.q-intro{font-size:14px;color:var(--soft)}
+.q-text{font:600 26px/1.22 var(--sans);letter-spacing:-.02em;text-wrap:balance;min-height:2.44em}
+.q-btns{display:flex;gap:10px;margin-top:auto}
+.q-btns .pill{min-width:120px}
+.pill.yes{background:var(--green)}
+.pill.no{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(33,23,19,.25)}
+.tipbox{margin-top:auto;padding:14px 16px;border-radius:14px;background:rgba(238,122,46,.12);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.tipbox .lab{margin:0;color:var(--orange)}
+#qTipText{font-size:16px;line-height:1.4}
+.swap{animation:swap .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes swap{from{transform:translateX(14px)}to{transform:none}}
+.r-grid{display:grid;grid-template-columns:180px minmax(0,1fr);gap:24px;align-items:center;padding:20px}
+.r-ring{position:relative;display:grid;place-items:center;width:160px;height:160px;border-radius:50%;background:#211814}
+.r-ring .ring{width:150px;height:150px;transform:rotate(-90deg)}
+.r-ring .ring-n{position:absolute;inset:0;margin:0;height:auto;color:#EDE6DE}
+.r-main{display:flex;flex-direction:column;gap:10px;min-width:0}
+.r-main .verdict{margin:0;font:600 24px/1.2 var(--sans);color:var(--ink)}
+.r-main .list li{font-size:15px}
+@media (max-width:760px){.pick-grid{grid-template-columns:1fr}.pick{flex-direction:row;align-items:center;gap:12px;padding:10px}.pk-art{height:76px;width:86px;flex:none;margin:0}.pk-art img{height:64px}
+  .q-grid{grid-template-columns:1fr;gap:12px;padding:12px}.q-art{min-height:0;height:120px}.q-art img{max-height:104px;width:auto}.q-text{font-size:22px}
+  .r-grid{grid-template-columns:1fr;justify-items:start}}
+@media (prefers-reduced-motion:reduce){.swap{animation:none}.pick:hover,.pick:hover .pk-art img{transform:none}}
+@media (prefers-reduced-motion:reduce){.book:hover .art img,.pill:hover{transform:none}.inner{transition:none}.r1{transition:none}}
+@media (max-width:900px){.chk-grid{grid-template-columns:1fr}.score{position:static}.make{grid-template-columns:1fr}}
+@media (max-width:760px){.hero2{grid-template-columns:1fr;gap:6px}.books{grid-template-columns:1fr}.seg{grid-template-columns:1fr}.art{height:200px}.art img{max-height:180px}}
+@media (max-width:560px){.hero2 h1{font-size:32px}.m1{flex-direction:column;align-items:flex-start}.m-img{width:140px}.book h3{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+<div class="menubar"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M2.5 12h19M5.3 5.3l13.4 13.4M18.7 5.3 5.3 18.7"/></svg>Claude + Codex OS <em class="badge">2.0</em></span><span class="where">Диана Миронова · <i>три книги</i></span></div>
+
+<section class="hero2">
+  <div class="ht">
+    <h1>Три книги, по которым Claude <span class="sel">проверяет</span> мои посты</h1>
+    <p class="lead">Из каждой книги Claude собрал чек-лист. Отметь, что уже есть в твоём посте или рилсе, и увидишь, чего не хватает.</p>
+    <div class="row"><a class="pill dark big" href="#check">Проверить свой пост</a><a class="pill ghost2 big" href="#make">Разобрать свою книгу</a></div>
+  </div>
+  <div class="has-cube hv"><div class="stage sc"><img class="cube" src="img/cube-sit.webp" alt="" width="82" height="101" style="--r:40px;--w:82px;--t:-81px;--mw:64px;--mt:-63px"><div class="win pic"><div class="tb"><i></i><i></i><i></i><span>проверки.png</span></div><div class="wb"><img class="hero-img" src="img/hero.webp" alt="Три книги и чек-лист с галочками" width="1200" height="800"></div></div></div></div>
+</section>
+
+<section class="rv">
+  <div class="books"><article class="book" data-i="0"><div class="inner"><div class="face front"><div class="art t-or"><img src="img/chaldini.webp" alt="" width="640" height="613" loading="lazy"></div><div class="bd"><h3>Продаёт ли пост?</h3><p class="au">«Психология влияния» · Роберт Чалдини</p><div class="row"><button class="lnk flip" type="button" aria-expanded="false">Главная мысль</button><button class="pill go" type="button" data-tab="0">Проверить</button></div></div></div><div class="face back" inert aria-hidden="true"><p class="au">«Психология влияния» · Роберт Чалдини</p><p class="idea">Люди соглашаются по коротким сигналам: взаимность, симпатия, пример других, авторитет, дефицит, маленькое первое «да» и чувство «мы». Работают сигналы, только когда они настоящие.</p><p class="chk">продающие посты и рилсы</p><div class="row"><button class="lnk unflip" type="button">Назад</button><button class="pill go" type="button" data-tab="0">Проверить</button></div></div></div></article><article class="book" data-i="1"><div class="inner"><div class="face front"><div class="art t-bl"><img src="img/berger.webp" alt="" width="640" height="571" loading="lazy"></div><div class="bd"><h3>Перешлют ли рилс?</h3><p class="au">«Заразительный» · Йона Бергер</p><div class="row"><button class="lnk flip" type="button" aria-expanded="false">Главная мысль</button><button class="pill go" type="button" data-tab="1">Проверить</button></div></div></div><div class="face back" inert aria-hidden="true"><p class="au">«Заразительный» · Йона Бергер</p><p class="idea">Контент пересылают из-за его свойств: с ним человек выглядит интереснее, а сам контент связан с частой ситуацией, вызывает сильную эмоцию, приносит пользу и встроен в историю.</p><p class="chk">рилсы и посты на охват. Глава Instagram Адам Моссери называет пересылки одним из главных сигналов, по которым ролик показывают незнакомым людям.</p><div class="row"><button class="lnk unflip" type="button">Назад</button><button class="pill go" type="button" data-tab="1">Проверить</button></div></div></div></article><article class="book" data-i="2"><div class="inner"><div class="face front"><div class="art t-dk"><img src="img/weiland.webp" alt="" width="640" height="473" loading="lazy"></div><div class="bd"><h3>Досмотрят ли историю?</h3><p class="au">«Создание арки персонажа» · Кэти Мари Уэйланд</p><div class="row"><button class="lnk flip" type="button" aria-expanded="false">Главная мысль</button><button class="pill go" type="button" data-tab="2">Проверить</button></div></div></div><div class="face back" inert aria-hidden="true"><p class="au">«Создание арки персонажа» · Кэти Мари Уэйланд</p><p class="idea">Зритель досматривает историю до конца, когда видит, как меняется герой: во что он верил, что его сломало и каким он стал.</p><p class="chk">истории, кейсы и реалити</p><div class="row"><button class="lnk unflip" type="button">Назад</button><button class="pill go" type="button" data-tab="2">Проверить</button></div></div></div></article></div>
+</section>
+
+<section class="rv">
+  <h2>Проверь свой пост или рилс</h2>
+  <div class="quiz" id="check"><div id="qPick"><p class="q-lab">Что проверяешь?</p><div class="pick-grid"><button class="pick" type="button" data-t="0"><span class="pk-art t-or"><img src="img/chaldini.webp" alt="" width="96" height="96"></span><span class="pk-tx"><b>Продающий текст</b><small>по Чалдини</small></span></button><button class="pick" type="button" data-t="1"><span class="pk-art t-bl"><img src="img/berger.webp" alt="" width="96" height="96"></span><span class="pk-tx"><b>Рилс или пост на охват</b><small>по Бергеру</small></span></button><button class="pick" type="button" data-t="2"><span class="pk-art t-dk"><img src="img/weiland.webp" alt="" width="96" height="96"></span><span class="pk-tx"><b>История или кейс</b><small>по Уэйланд</small></span></button></div></div><div class="win hot q-run" id="qRun" hidden><div class="tb"><i></i><i></i><i></i><span>проверка.md</span><em id="qType"></em></div><div class="wb q-grid"><div class="q-art" id="qArt"><img class="qa" data-t="0" src="img/chaldini.webp" alt="" hidden><img class="qa" data-t="1" src="img/berger.webp" alt="" hidden><img class="qa" data-t="2" src="img/weiland.webp" alt="" hidden></div><div class="q-main"><div class="q-top"><button class="lnk" type="button" id="qBack">← Назад</button><span id="qCount"></span></div><div class="dots" id="qDots" aria-hidden="true"></div><p class="q-intro" id="qIntro">Открой рядом свой пост или сценарий и отвечай на каждый вопрос «да» или «нет». После «нет» сразу увидишь совет.</p><h3 class="q-text" id="qText" aria-live="polite"></h3><div class="q-btns" id="qBtns"><button class="pill yes big" type="button" id="qYes">Да</button><button class="pill no big" type="button" id="qNo">Нет</button></div><div class="tipbox" id="qTip" hidden><p class="lab">Что доработать</p><p id="qTipText"></p><button class="pill dark" type="button" id="qNext">Дальше →</button></div></div></div></div><div class="win q-res" id="qRes" hidden><div class="tb"><i></i><i></i><i></i><span>итог.md</span></div><div class="wb r-grid"><div class="r-ring"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="r0"/><circle cx="60" cy="60" r="50" class="r1" id="ring"/></svg><div class="ring-n"><b id="nN"></b><small id="sumN"></small></div></div><div class="r-main"><h3 class="verdict" id="verdict"></h3><div id="miss"></div><div class="row"><button class="pill" type="button" id="qAgain">Пройти заново</button><button class="pill ghost" type="button" id="qOther">Другой тип текста</button></div><a class="to-prak" href="#prak">Хочешь, чтобы в следующий раз проверял агент? ↓</a></div></div></div></div>
+</section>
+
+<section class="rv" id="make">
+  <h2>Собери чек-лист из своей книги</h2>
+  <div class="make"><div class="card m1"><img class="m-img" src="img/method.webp" alt="" width="640" height="574" loading="lazy"><div><h3>Промт для разбора книги</h3><p class="tip">Приложи книгу файлом, если она у тебя есть, и подставь свои данные в квадратных скобках.</p><button class="pill" type="button" data-copy="promptText">Скопировать промт</button><details><summary>Показать промт</summary><pre id="promptText">Я веду блог про [тема блога] для [кто твоя аудитория]. Разбери книгу [название и автор] под мой блог.
+1. Главная мысль книги в трёх-пяти предложениях.
+2. Каждый принцип из книги: как он работает и как применить его в моих постах и рилсах. Примеры бери из моей темы.
+3. Где книга моему блогу не подходит.
+4. Чек-лист из 6–8 вопросов, по которому я проверю пост перед публикацией.
+Пересказывай своими словами. Если в чём-то не уверен, так и напиши.</pre></details></div></div><div class="card m2"><span class="file">CLAUDE.md</span><h3>Чтобы Claude проверял тексты сам</h3><p class="tip">Сохрани чек-листы в файл «проверки.md» рядом с CLAUDE.md, а правило добавь в сам CLAUDE.md. Если работаешь в Codex, положи то же правило в AGENTS.md.</p><div class="row"><button class="pill" type="button" data-copy="ruleText">Скопировать правило</button><button class="pill ghost" type="button" data-copy="allText">Скопировать чек-листы</button></div><details><summary>Показать правило</summary><pre id="ruleText">## Проверка перед сдачей
+Перед тем как показать мне пост или сценарий, прогони его по чек-листам из файла проверки.md: продающий текст по чек-листу «продаёт ли», рилс на охват по чек-листу «перешлют ли», историю по чек-листу «есть ли арка». Если по какому-то пункту ответ «нет», добавь недостающее или объясни, почему здесь это лишнее.</pre></details><pre id="allText" hidden># Проверки перед публикацией
+
+## Чек-лист «продаёт ли» (продающий текст, по Чалдини)
+- Читатель получает от тебя пользу до того, как ты о чём-то просишь
+- Читатель узнаёт себя в тебе
+- Есть отзыв или результат человека, похожего на читателя
+- Понятно, почему тебе можно верить в этой теме
+- Честно сказано, что человек потеряет, если отложит
+- Читатель может сделать простой шаг прямо сейчас
+- В тексте есть «мы» и твоё сообщество
+- Отзывы, сроки и цифры настоящие
+
+## Чек-лист «перешлют ли» (рилс или пост на охват, по Бергеру)
+- Тот, кто перешлёт, будет выглядеть интереснее
+- Ролик связан с частой ситуацией зрителя
+- Есть сильная эмоция: восхищение, азарт или смех
+- По ролику видно, чей он, даже без подписи
+- Зритель сможет сделать что-то сам после просмотра
+- Понятно, кому зритель отправит ролик
+- Твой продукт или инструмент встроен в сюжет
+
+## Чек-лист «есть ли арка» (история или кейс, по Уэйланд)
+- Названо, во что герой верил вначале
+- В первые секунды видно, кто герой и где он застрял
+- Есть решение, после которого назад дороги нет
+- Есть момент, когда герой видит правду
+- Есть место, где старая привычка тянет назад
+- Показан новый обычный день героя
+- Герой получил то, что ему было нужно
+</pre></div></div>
+</section>
+
+<section class="has-cube rv">
+  <div class="stage sc"><img class="cube" src="img/cube-sit.webp" alt="" width="72" height="89" style="--r:40px;--w:72px;--t:-71px;--mw:58px;--mt:-57px"><div class="win hot" id="prak"><div class="tb"><i></i><i></i><i></i><span>практикум.md</span></div><div class="wb"><div class="pk-grid"><div class="pk-l"><h2 class="ph"><span class="until">Пусть эту проверку делает твой агент</span><span class="after" hidden>Пусть эту проверку делает твой агент</span></h2><p class="tip"><span class="until">На практикуме ты соберёшь агентов, которые пишут в твоём стиле и сами проверяют каждый пост.</span><span class="after" hidden>На практикуме Claude + Codex OS 2.0 ты соберёшь агентов, которые пишут в твоём стиле и сами проверяют каждый пост.</span></p><ul class="pk-list"><li>Пространство, где Claude знает твои правила и стиль</li><li>Ассистент, контент-менеджер и редактор</li><li>Делишь задачи между Claude и Codex</li><li>Общий чат с участниками</li></ul><p class="pk-dl until">Второй поток Claude + Codex OS 2.0 уже идёт, а нейросотрудников собираем с 7 декабря. Продажи закрываются 2 декабря в 23:59 по Москве.</p><div class="row"><a class="pill or big" href="https://t.me/mironova_dii_bot" target="_blank" rel="noopener">Присоединиться</a><a class="pill ghost2 big" href="https://app.mironovadii.ru/" target="_blank" rel="noopener">Посмотреть программу</a></div></div><div class="pk-r"><div class="rep"><div class="rp-tb"><i></i><i></i><i></i><span>редактор · проверка поста</span></div><ul class="rp"><li class="rp-h">Проверил пост по чек-листу «продаёт ли»</li><li class="rp-y"><span class="ic">✓</span><span>Польза в начале есть</span></li><li class="rp-y"><span class="ic">✓</span><span>Отзыв ученицы стоит скрином</span></li><li class="rp-y"><span class="ic">✓</span><span>Срок настоящий</span></li><li class="rp-n"><span class="ic">!</span><span>Нет «мы» и сообщества<em>→ добавил строку про чат практикума</em></span></li><li class="rp-n"><span class="ic">!</span><span>Нет простого шага<em>→ добавил вопрос в конце</em></span></li><li class="rp-f">Готово, положил пост в папку «на согласование»</li></ul></div><p class="rp-cap">так агент отчитывается после проверки</p></div></div></div></div></div>
+</section>
+
+<footer>Идеи книг я пересказала своими словами. Диана Миронова · Telegram-канал <a href="https://t.me/mironova_dii" target="_blank" rel="noopener">@mironova_dii</a></footer>
+</main>
+<script>
+const DATA=[{"name": "Продающий текст", "by": "по Чалдини", "items": [["Читатель получает от тебя пользу до того, как ты о чём-то просишь?", "Дай в начале совет, промт или разбор, которые работают и без покупки."], ["Читатель узнаёт себя в тебе?", "Расскажи, где ты сама застревала и как из этого выбралась."], ["Есть отзыв или результат человека, похожего на читателя?", "Поставь скрин отзыва и подпиши, кто этот человек."], ["Понятно, почему тебе можно верить в этой теме?", "Покажи свою работу в деле, а перед сильной стороной честно назови слабое место."], ["Честно сказано, что человек потеряет, если отложит?", "Назови настоящий срок или лимит и что будет после него."], ["Читатель может сделать простой шаг прямо сейчас?", "Предложи шаг на минуту: слово в комментарии, ответ на вопрос, переход по ссылке."], ["В тексте есть «мы» и твоё сообщество?", "Назови, к кому человек присоединяется."], ["Отзывы, сроки и цифры настоящие?", "Убери всё, что не можешь подтвердить."]]}, {"name": "Рилс или пост на охват", "by": "по Бергеру", "items": [["Тот, кто перешлёт, будет выглядеть интереснее?", "Добавь находку или результат, которым хочется похвастаться первым."], ["Ролик связан с частой ситуацией зрителя?", "Привяжи начало к тому, что случается постоянно: садишься писать пост, приходит заявка, наступает понедельник."], ["Есть сильная эмоция: восхищение, азарт или смех?", "Покажи момент «вау» или свою живую реакцию."], ["По ролику видно, чей он, даже без подписи?", "Держи узнаваемый стиль: цвета, шрифт, своё лицо в кадре."], ["Зритель сможет сделать что-то сам после просмотра?", "Дай промт, чек-лист или шаг, который можно повторить за пять минут."], ["Понятно, кому зритель отправит ролик?", "Назови этого человека в подписи: «отправь подруге, которая ведёт блог»."], ["Твой продукт или инструмент встроен в сюжет?", "Сделай так, чтобы без него история разваливалась."]]}, {"name": "История или кейс", "by": "по Уэйланд", "items": [["Названо, во что герой верил вначале?", "Сформулируй одной фразой его ошибочное убеждение."], ["В первые секунды видно, кто герой и где он застрял?", "Начни со сцены из его обычного дня."], ["Есть решение, после которого назад дороги нет?", "Покажи момент, когда герой решился попробовать."], ["Есть момент, когда герой видит правду?", "Добавь фразу «и тут я поняла» с конкретной деталью."], ["Есть место, где старая привычка тянет назад?", "Покажи трудность, которая случилась на самом деле."], ["Показан новый обычный день героя?", "Верни сцену из начала и покажи, что в ней изменилось."], ["Герой получил то, что ему было нужно?", "Назови, что оказалось важнее его первой цели."]]}],UI={"done": "Готово {n} из {N}", "v": ["Рано публиковать", "Почти готово", "Всё на месте, можно публиковать"], "ans": ["Да", "Нет", "Дальше", "Назад"], "fin": ["Что доработать", "Пройти заново", "Другой тип текста"]},KEY='proverki-v2',C=2*Math.PI*50;
+let st={t:-1,i:0,a:[[],[],[]],tip:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.a)&&s.a.length===3)st=s;}catch(_){}
+const $=id=>document.getElementById(id),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(_){}}
+function show(id){['qPick','qRun','qRes'].forEach(x=>$(x).hidden=x!==id);}
+function bump(el){if(RM)return;el.classList.remove('swap');void el.offsetWidth;el.classList.add('swap');}
+function render(anim){
+  if(st.t<0){show('qPick');return;}
+  const L=DATA[st.t],N=L.items.length,A=st.a[st.t];
+  document.querySelectorAll('.qa').forEach(im=>im.hidden=+im.dataset.t!==st.t);
+  $('qArt').className='q-art '+['t-or','t-bl','t-dk'][st.t];
+  if(st.i>=N){
+    show('qRes');
+    const n=A.filter(x=>x===1).length;
+    $('ring').style.strokeDashoffset=C*(1-n/N);$('ring').classList.toggle('full',n===N);
+    $('nN').textContent=n+'/'+N;$('sumN').textContent=UI.done.replace('{n}',n).replace('{N}',N);
+    $('verdict').textContent=n===N?UI.v[2]:(n/N>=.5?UI.v[1]:UI.v[0]);
+    const miss=L.items.map((it,i)=>A[i]===1?null:it[1]).filter(Boolean);
+    $('miss').innerHTML=miss.length?`<p class="lab">${UI.fin[0]}</p><ul class="list">${miss.map(h=>`<li>${h}</li>`).join('')}</ul>`:'';
+    return;
+  }
+  show('qRun');
+  $('qType').textContent=L.name;
+  $('qCount').textContent=`${st.i+1} / ${N}`;
+  $('qDots').innerHTML=L.items.map((_,i)=>`<i class="${i===st.i?'cur':A[i]===1?'y':A[i]===0?'n':''}"></i>`).join('');
+  $('qIntro').hidden=st.i>0;
+  $('qText').textContent=L.items[st.i][0];
+  const no=A[st.i]===0&&st.tip;
+  $('qTip').hidden=!no;$('qBtns').hidden=!!no;
+  if(no)$('qTipText').textContent=L.items[st.i][1];
+  if(anim)bump($('qText'));
+}
+$('ring').style.strokeDasharray=C;
+function start(t){st.t=t;st.i=0;st.tip=false;st.a[t]=[];save();render(true);}
+document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',()=>{start(+b.dataset.t);$('qYes').focus({preventScroll:true});}));
+$('qYes').addEventListener('click',()=>{st.a[st.t][st.i]=1;st.i++;st.tip=false;save();render(true);(st.i<DATA[st.t].items.length?$('qYes'):$('qAgain')).focus({preventScroll:true});});
+$('qNo').addEventListener('click',()=>{st.a[st.t][st.i]=0;st.tip=true;save();render(false);bump($('qTip'));$('qNext').focus({preventScroll:true});});
+$('qNext').addEventListener('click',()=>{st.i++;st.tip=false;save();render(true);(st.i<DATA[st.t].items.length?$('qYes'):$('qAgain')).focus({preventScroll:true});});
+$('qBack').addEventListener('click',()=>{if(st.tip){st.tip=false;}else if(st.i>0){st.i--;}else{st.t=-1;}save();render(true);});
+$('qAgain').addEventListener('click',()=>{start(st.t);$('qYes').focus({preventScroll:true});});
+$('qOther').addEventListener('click',()=>{st.t=-1;save();render();document.querySelector('.pick').focus({preventScroll:true});});
+document.querySelectorAll('.book').forEach(c=>{
+  const f=c.querySelector('.front'),bk=c.querySelector('.back'),fb=c.querySelector('.flip');
+  const turn=back=>{c.classList.toggle('is-back',back);f.inert=back;bk.inert=!back;f.setAttribute('aria-hidden',String(back));bk.setAttribute('aria-hidden',String(!back));fb.setAttribute('aria-expanded',String(back));(back?bk.querySelector('.unflip'):fb).focus({preventScroll:true});};
+  fb.addEventListener('click',()=>turn(true));c.querySelector('.unflip').addEventListener('click',()=>turn(false));
+});
+document.querySelectorAll('.go').forEach(b=>b.addEventListener('click',()=>{start(+b.dataset.tab);$('check').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});}));
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{
+  const pre=$(b.dataset.copy),txt=pre.textContent,old=b.textContent;
+  const done=t=>{b.textContent=t;setTimeout(()=>b.textContent=old,1800);};
+  const sel=()=>{const d=pre.closest('details');if(d)d.open=true;if(pre.hidden)return done('Не вышло');const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);done('Выделила, скопируй');};
+  try{navigator.clipboard.writeText(txt).then(()=>done('Скопировано'),sel);}catch(_){sel();}
+}));
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}}),{threshold:.12});
+  document.querySelectorAll('.rv').forEach(s=>{s.classList.add('pre');io.observe(s);});
+}
+if(Date.now()>Date.parse('2026-12-02T23:59:59+03:00')){document.querySelectorAll('.until').forEach(x=>x.hidden=true);document.querySelectorAll('.after').forEach(x=>x.hidden=false);}
+render();
+</script>
+</body>
+</html>
