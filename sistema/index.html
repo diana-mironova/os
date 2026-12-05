@@ -652,6 +652,68 @@ footer a{color:var(--soft)}
   .rvw path{stroke-dashoffset:0;transition:none}
   .pill:hover,.ct:hover{transform:none}
 }
+
+/* финал: оффер и кнопка после отзывов */
+.fin{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);grid-template-areas:"h h" "tx vis" "buy vis";column-gap:46px;row-gap:26px;align-items:start;padding:56px 48px 52px;border-radius:34px;background:#211814;color:#fff;overflow:hidden;scroll-margin-top:16px}
+.fin::before{content:"";position:absolute;right:-160px;top:-200px;width:620px;height:620px;border-radius:50%;background:radial-gradient(closest-side,rgba(238,122,46,.32),rgba(238,122,46,0));pointer-events:none}
+.fin>*{position:relative;z-index:1}
+.fin-tx{grid-area:tx;display:flex;flex-direction:column;gap:16px}
+.fin-h{grid-area:h;color:#fff;font-size:clamp(32px,3.8vw,46px);text-wrap:wrap}
+.fin-h .l2{display:block}
+.fin .tip{color:#CFC5BB;max-width:40ch}
+.fin-vis{grid-area:vis;align-self:center}
+.fin-buy{grid-area:buy;align-self:end;margin-top:0}
+.fin-panel{position:relative;padding:12px;border-radius:26px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+.fin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none;margin:0;padding:0}
+.ft{position:relative;display:flex;flex-direction:column;gap:10px;min-height:108px;padding:13px 13px 14px;border-radius:18px;background:#30251F;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 12px 20px -16px rgba(0,0,0,.9);transition:background .3s,box-shadow .3s}
+.ft-n{position:absolute;right:13px;top:11px;font:500 12.5px var(--mono);color:#8C8178;transition:opacity .2s}
+.ft b{margin-top:auto;font-size:14.5px;line-height:1.2;color:#fff;font-weight:600}
+.ft.last{background:linear-gradient(150deg,#F2914E,#E2671F);box-shadow:0 16px 30px -14px rgba(238,122,46,.85)}
+.ft.last .ft-n{color:rgba(255,255,255,.8)}
+.ft.last .tile{background:rgba(255,255,255,.24)}
+.ft-ok{position:absolute;right:10px;top:10px;width:22px;height:22px;border-radius:50%;background:var(--green);display:grid;place-items:center;opacity:0;transform:scale(.4);transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.ft-ok svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.ft.got{background:#1E3A2B;box-shadow:inset 0 0 0 1.5px var(--green)}
+.ft.got .tile{background:var(--green)}
+.ft.got .ft-ok{opacity:1;transform:none}
+.ft.got .ft-n{opacity:0}
+.fin-joy{position:absolute;right:18px;top:-86px;width:104px;height:auto;pointer-events:none}
+.fin-cap{margin-top:12px;font-size:14px;line-height:1.4;color:#A39689;display:flex;align-items:center;gap:8px;text-wrap:balance}
+.fin-cap::before{content:"";flex:none;width:10px;height:10px;border-radius:3px;background:var(--green)}
+.fin-cap[hidden]{display:none}
+.js .ft{opacity:0;transform:translateY(-26px) scale(.9);transition:opacity .45s ease var(--d),transform .65s cubic-bezier(.3,1.5,.5,1) var(--d),background .3s,box-shadow .3s}
+.js .in .ft{opacity:1;transform:none}
+.js .fin-joy{opacity:0;transform:translateY(34px) scale(.8);transition:opacity .4s ease 1.35s,transform .7s cubic-bezier(.3,1.6,.5,1) 1.35s}
+.js .in .fin-joy{opacity:1;transform:none;animation:hop 3s ease-in-out 2.4s infinite}
+@keyframes hop{0%,62%,100%{transform:none}74%{transform:translateY(-12px) rotate(-5deg)}86%{transform:translateY(0) rotate(2deg)}}
+.coupon.lt{background:var(--paper);color:var(--ink)}
+.coupon.lt::before,.coupon.lt::after{background:#211814}
+.coupon.lt .cp-l{border-right-color:rgba(33,23,19,.22)}
+.coupon.lt .cp-l small{color:var(--mute)}
+.coupon.lt .cp-r{color:var(--soft)}
+.coupon.lt .cp-r .pill.dark{background:var(--ink);color:var(--paper)}
+@media (max-width:980px){
+  .fin{grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "tx" "vis" "buy";padding:40px 32px 32px}
+  .fin-vis{padding-top:70px}
+  .fin-h{font-size:clamp(32px,5.2vw,42px)}
+}
+@media (max-width:600px){
+  .fin{padding:30px 18px 20px;border-radius:26px;margin:0 -6px;row-gap:20px}
+  .fin-h{font-size:30px;max-width:13ch;text-wrap:balance}.fin-h .l2{display:inline}
+  .fin-vis{padding-top:58px}
+  .fin-panel{padding:7px;border-radius:20px}
+  .fin-grid{gap:6px}
+  .ft{min-height:92px;padding:9px 8px 10px;border-radius:14px;gap:8px}
+  .ft .tile.sm{width:24px;height:24px;border-radius:7px}
+  .ft b{font-size:12.5px;line-height:1.18;hyphens:manual}
+  .ft-n{right:8px;top:8px;font-size:11.5px}
+  .ft-ok{right:7px;top:7px;width:19px;height:19px}.ft-ok svg{width:11px;height:11px}
+  .fin-joy{width:82px;top:-66px;right:10px}
+  .coupon.lt .cp-l{border-bottom-color:rgba(33,23,19,.22)}
+}
+@media (prefers-reduced-motion:reduce){
+  .js .ft,.js .fin-joy{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -681,6 +743,7 @@ footer a{color:var(--soft)}
 <section class="rv"><div class="prak" id="prak"><div class="pk-photo"><img class="dphoto" src="img/diana.webp" alt="Диана Миронова" width="506" height="760" loading="lazy" decoding="async"><div class="ph-cap"><b>Диана Миронова</b><span>ИИ-продюсер, веду блог вместе со своей командой агентов</span></div><img class="ph-cube" src="img/cube-peek.webp" alt="" width="300" height="203" loading="lazy" decoding="async"></div><div class="pk-main"><h2>Пройди все девять шагов вместе со мной</h2><p class="tip until">Практикум в записи: собери систему с ИИ-агентами для любой нейросети. Каждый шаг я показываю на экране в Claude и Codex, а ты повторяешь его на своих задачах в удобном темпе.</p><p class="tip after" hidden>Все девять шагов я показываю на экране в записи практикума.</p><p class="mods-h">Что внутри</p><ol class="mods"><li class="ap" style="--d:0.0s"><span class="mk">Модуль 0</span><b>Вводный</b><em>маршрут под твои задачи</em></li><li class="ap" style="--d:0.07s"><span class="mk">Модуль 1</span><b>Первые шаги в Claude и Codex</b><em>шаг 1: рабочее место</em></li><li class="ap" style="--d:0.14s"><span class="mk">Модуль 2</span><b>Рабочее пространство</b><em>шаги 1–4: рабочее место, файл правил, память задач, профиль стиля</em></li><li class="ap" style="--d:0.21000000000000002s"><span class="mk">Модуль Codex</span><b>Вторая нейросеть</b><em>шаг 5: вторая нейросеть</em></li><li class="ap" style="--d:0.28s"><span class="mk">Модуль 3</span><b>Дизайн-система</b><em>шаг 6: дизайн-система</em></li><li class="ap" style="--d:0.35000000000000003s"><span class="mk">Модуль 4</span><b>Свой навык</b><em>шаг 7: навыки</em></li><li class="ap" style="--d:0.42000000000000004s"><span class="mk">Модуль 5</span><b>Нейросотрудники</b><em>шаг 8: нейросотрудники</em></li><li class="ap" style="--d:0.49000000000000005s"><span class="mk">Модуль 6</span><b>Сайт, презентация и КП</b><em>шаг 9: система в работе</em></li><li class="ap" style="--d:0.56s"><span class="mk">Модуль 7</span><b>Ассистент в Telegram</b><em>шаг 9: система в работе</em></li></ol><div class="buy"><div class="coupon until"><div class="cp-l"><small>промокод</small><b id="codeText">DEC10</b></div><div class="cp-r"><span>−10 % на практикум в записи до 15 декабря</span><button class="pill sm dark" type="button" data-copy="codeText">Скопировать</button></div></div><a class="pill or big wide" href="https://app.mironovadii.ru/zapis" target="_blank" rel="noopener">Хочу на практикум →</a></div></div></div></section>
 <section class="rv"><div class="works"><h3>Что собрали ученики</h3><div class="marq"><div class="mq"><figure class="wk"><img class="wk-img" src="img/work-yana.webp" alt="Яна: сайт своего марафона за полтора дня" width="900" height="675" loading="lazy" decoding="async"><figcaption><b>Яна</b><span>сайт своего марафона за полтора дня</span></figcaption></figure><figure class="wk"><img class="wk-img" src="img/work-nastya.webp" alt="Настя: сайт с памятками для клиентов за четыре часа" width="900" height="675" loading="lazy" decoding="async"><figcaption><b>Настя</b><span>сайт с памятками для клиентов за четыре часа</span></figcaption></figure><figure class="wk"><img class="wk-img" src="img/work-irina-car.webp" alt="Ирина: карусели для блога в своём стиле" width="560" height="700" loading="lazy" decoding="async"><figcaption><b>Ирина</b><span>карусели для блога в своём стиле</span></figcaption></figure><figure class="wk"><img class="wk-img" src="img/work-alena.webp" alt="Алёна: прототип сайта для клиента в Codex" width="900" height="587" loading="lazy" decoding="async"><figcaption><b>Алёна</b><span>прототип сайта для клиента в Codex</span></figcaption></figure><figure class="wk"><img class="wk-img" src="img/work-irina-club.webp" alt="Ирина: сайт своего клуба" width="900" height="675" loading="lazy" decoding="async"><figcaption><b>Ирина</b><span>сайт своего клуба</span></figcaption></figure><figure class="wk"><img class="wk-img" src="img/work-irina-dog.webp" alt="Ирина, кинолог: карусели и презентации в одном стиле" width="560" height="700" loading="lazy" decoding="async"><figcaption><b>Ирина, кинолог</b><span>карусели и презентации в одном стиле</span></figcaption></figure><figure class="wk" aria-hidden="true"><img class="wk-img" src="img/work-yana.webp" alt="Яна: сайт своего марафона за полтора дня" width="900" height="675" loading="lazy" decoding="async"><figcaption><b>Яна</b><span>сайт своего марафона за полтора дня</span></figcaption></figure><figure class="wk" aria-hidden="true"><img class="wk-img" src="img/work-nastya.webp" alt="Настя: сайт с памятками для клиентов за четыре часа" width="900" height="675" loading="lazy" decoding="async"><figcaption><b>Настя</b><span>сайт с памятками для клиентов за четыре часа</span></figcaption></figure><figure class="wk" aria-hidden="true"><img class="wk-img" src="img/work-irina-car.webp" alt="Ирина: карусели для блога в своём стиле" width="560" height="700" loading="lazy" decoding="async"><figcaption><b>Ирина</b><span>карусели для блога в своём стиле</span></figcaption></figure><figure class="wk" aria-hidden="true"><img class="wk-img" src="img/work-alena.webp" alt="Алёна: прототип сайта для клиента в Codex" width="900" height="587" loading="lazy" decoding="async"><figcaption><b>Алёна</b><span>прототип сайта для клиента в Codex</span></figcaption></figure><figure class="wk" aria-hidden="true"><img class="wk-img" src="img/work-irina-club.webp" alt="Ирина: сайт своего клуба" width="900" height="675" loading="lazy" decoding="async"><figcaption><b>Ирина</b><span>сайт своего клуба</span></figcaption></figure><figure class="wk" aria-hidden="true"><img class="wk-img" src="img/work-irina-dog.webp" alt="Ирина, кинолог: карусели и презентации в одном стиле" width="560" height="700" loading="lazy" decoding="async"><figcaption><b>Ирина, кинолог</b><span>карусели и презентации в одном стиле</span></figcaption></figure></div></div></div></section>
 <section class="rv"><div class="revs2"><h3>Что пишут ученики</h3><div class="rv-grid"><figure class="rvw"><img class="" src="img/rev-tatiana.webp" alt="Отзыв ученика практикума" width="627" height="724" loading="lazy" decoding="async"><svg viewBox="0 0 627 724" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" style="--d:0.3s" d="M432 227 C483 230 551 225 602 228"/><path pathLength="1" style="--d:0.6499999999999999s" d="M12 257 C151 260 335 255 474 258"/></svg></figure><figure class="rvw"><img class="" src="img/rev-alena.webp" alt="Отзыв ученика практикума" width="488" height="858" loading="lazy" decoding="async"><svg viewBox="0 0 488 858" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" style="--d:0.3s" d="M50 260 C177 263 347 258 475 261"/><path pathLength="1" style="--d:0.6499999999999999s" d="M12 290 C109 293 238 288 335 291"/><path pathLength="1" style="--d:1.0s" d="M12 422 C134 425 296 420 418 423"/><path pathLength="1" style="--d:1.3499999999999999s" d="M12 452 C70 455 147 450 205 453"/></svg></figure><figure class="rvw"><img class="" src="img/rev-ivan.webp" alt="Отзыв ученика практикума" width="696" height="576" loading="lazy" decoding="async"><svg viewBox="0 0 696 576" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" style="--d:0.3s" d="M12 224 C98 227 213 222 299 225"/><path pathLength="1" style="--d:0.6499999999999999s" d="M270 284 C393 287 557 282 680 285"/><path pathLength="1" style="--d:1.0s" d="M12 314 C101 317 220 312 310 315"/></svg></figure><figure class="rvw"><img class="" src="img/rev-ekaterina.webp" alt="Отзыв ученика практикума" width="627" height="974" loading="lazy" decoding="async"><svg viewBox="0 0 627 974" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" style="--d:0.3s" d="M345 502 C425 505 532 500 612 503"/><path pathLength="1" style="--d:0.6499999999999999s" d="M12 533 C117 536 257 531 362 534"/><path pathLength="1" style="--d:1.0s" d="M300 759 C393 762 518 757 612 760"/><path pathLength="1" style="--d:1.3499999999999999s" d="M12 792 C115 795 252 790 355 793"/></svg></figure></div></div></section>
+<section class="rv"><div class="fin" id="buy"><h2 class="fin-h">Собери свою ИИ-систему <span class="l2">на практикуме</span></h2><div class="fin-tx"><p class="tip">Начни сегодня с файла правил по промту выше. Остальные шаги пройдём вместе: с каждым ты добавишь в систему новую часть и сразу попробуешь её в работе.</p></div><div class="fin-vis"><div class="fin-panel"><ol class="fin-grid"><li class="ft" style="--d:0.15s"><span class="tile sm" style="--t:#E9762B"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="ft-n">1</span><b>Рабочее место</b><span class="ft-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span></li><li class="ft" style="--d:0.28s"><span class="tile sm" style="--t:#DB6E2C"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/></svg></span><span class="ft-n">2</span><b>Файл правил</b><span class="ft-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span></li><li class="ft" style="--d:0.41s"><span class="tile sm" style="--t:#CF6529"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7.5" ry="3"/><path d="M4.5 6.5v5.5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6.5M4.5 12v5.5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V12"/></svg></span><span class="ft-n">3</span><b>Память задач</b><span class="ft-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span></li><li class="ft" style="--d:0.54s"><span class="tile sm" style="--t:#A9653F"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="15" r="5.5"/></svg></span><span class="ft-n">4</span><b>Профиль стиля</b><span class="ft-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span></li><li class="ft" style="--d:0.67s"><span class="tile sm" style="--t:#2AA6CE"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17"/></svg></span><span class="ft-n">5</span><b>Вторая нейросеть</b><span class="ft-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span></li><li class="ft" style="--d:0.80s"><span class="tile sm" style="--t:#8C6A52"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><circle cx="17" cy="7" r="3.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><path d="M13.5 20.5 17 13.5l3.5 7z"/></svg></span><span class="ft-n">6</span><b>Дизайн-система</b><span class="ft-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span></li><li class="ft" style="--d:0.93s"><span class="tile sm" style="--t:#5B4A40"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l9-11h-6.5z"/></svg></span><span class="ft-n">7</span><b>Навыки</b><span class="ft-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span></li><li class="ft" style="--d:1.06s"><span class="tile sm" style="--t:#44606F"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8.5" r="3.2"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M2.8 19c.5-3.4 2.8-5.2 5.7-5.2s5.2 1.8 5.7 5.2M14.6 14.2c3.1-.6 5.6 1 6.4 4.4"/></svg></span><span class="ft-n">8</span><b>Нейро­сотрудники</b><span class="ft-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span></li><li class="ft last" style="--d:1.19s"><span class="tile sm" style="--t:#2F8FB0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 4 3.5 11l5.6 2 1.9 6 3.2-4 4.3 3.2z"/><path d="m9.1 13 6.4-5"/></svg></span><span class="ft-n">9</span><b>Система в работе</b><span class="ft-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span></li></ol><img class="fin-joy" src="img/cube-joy.webp" alt="" width="300" height="269" loading="lazy" decoding="async"></div><p class="fin-cap" id="finCap" hidden>Зелёным подсвечены шаги из теста выше, которые у тебя уже работают</p></div><div class="buy fin-buy"><div class="coupon lt until"><div class="cp-l"><small>промокод</small><b id="codeText2">DEC10</b></div><div class="cp-r"><span>−10 % на практикум в записи до 15 декабря</span><button class="pill sm dark" type="button" data-copy="codeText2">Скопировать</button></div></div><a class="pill or big wide" href="https://app.mironovadii.ru/zapis" target="_blank" rel="noopener">Хочу на практикум →</a></div></div></section>
 <footer>Диана Миронова · Telegram-канал <a href="https://t.me/mironova_dii" target="_blank" rel="noopener">@mironova_dii</a></footer>
 </main>
 <a class="float" id="float" href="#res" hidden>Твой результат: <b id="fN">0</b> из 9 ↓</a>
@@ -707,7 +770,7 @@ function railUpdate(){
 }
 addEventListener('scroll',railUpdate,{passive:true});addEventListener('resize',railUpdate);railUpdate();
 /* самопроверка */
-const tilesEl=[...document.querySelectorAll('.ct')];
+const tilesEl=[...document.querySelectorAll('.ct')],finTiles=[...document.querySelectorAll('.ft')];
 let st={a:Array(9).fill(false),touched:false};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.a)&&s.a.length===9)st=s;}catch(_){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(_){}}
@@ -718,8 +781,9 @@ function render(){
   $('nN').textContent=n;$('ring').style.strokeDashoffset=C*(1-n/9);$('ring').classList.toggle('full',n===9);
   $('reset').hidden=!st.touched;$('none').hidden=st.touched;
   $('res').classList.toggle('on',st.touched);$('res').classList.toggle('top',n===9);
-  if(!st.touched){$('verdict').textContent='';$('rText').textContent=D.hint;$('rBody').hidden=true;flt();return;}
+  if(!st.touched){finTiles.forEach(t=>t.classList.remove('got'));$('finCap').hidden=true;$('verdict').textContent='';$('rText').textContent=D.hint;$('rBody').hidden=true;flt();return;}
   const T=D.tiers[n<=2?0:n<=5?1:n<=8?2:3];
+  finTiles.forEach((t,i)=>t.classList.toggle('got',!!st.a[i]));$('finCap').hidden=!n;
   $('verdict').textContent=T.v;$('rText').textContent=T.t;$('rPrak').textContent=T.p;$('rBody').hidden=false;
   const left=D.steps.filter((s,i)=>!st.a[i]);
   $('nx').hidden=!left.length;
