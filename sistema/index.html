@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>С чего начать свою ИИ-систему — Диана Миронова</title>
+<meta name="description" content="Пошаговое пособие: девять шагов, чтобы собрать свою ИИ-систему для любой нейросети. Промт для файла правил и тест «Где я сейчас».">
+<meta property="og:type" content="website">
+<meta property="og:title" content="С чего начать свою ИИ-систему">
+<meta property="og:description" content="Пошаговое пособие: девять шагов, чтобы собрать свою ИИ-систему для любой нейросети. Промт для файла правил и тест «Где я сейчас».">
+<meta property="og:url" content="https://mironovadii.ru/sistema/">
+<meta property="og:image" content="https://mironovadii.ru/sistema/img/stairs.webp">
+<link rel="icon" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Рабочий стол системы: молочная бумага, тёплый свет Claude снизу слева, холодный Codex сверху справа; окна стопкой по разделам */
+:root{--paper:#EFEBE5;--ink:#211713;--soft:#5E534B;--mute:#8C8178;--orange:#EE7A2E;--blue:#2A9FC9;--dark:#3A2C26;--violet:#7B6AD8;--green:#3FA772;--gold:#D9A23A;
+  --sel:rgba(42,159,201,.26);--line:rgba(33,23,19,.10);--glass:rgba(255,255,255,.66);
+  --sans:"Onest","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;font-family:var(--sans);color:var(--ink);font-size:15.5px;line-height:1.38;-webkit-font-smoothing:antialiased;
+  background-color:var(--paper);
+  background-image:radial-gradient(70% 55% at 0% 100%,rgba(238,122,46,.30),rgba(238,122,46,0) 70%),
+                   radial-gradient(65% 50% at 100% 0%,rgba(42,159,201,.26),rgba(42,159,201,0) 70%);
+  background-attachment:fixed;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 56px}
+main{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:34px}
+h1,h2,h3,p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+b,strong{font-weight:600}
+
+.menubar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:46px;padding:0 16px;background:rgba(255,255,255,.6);
+  border:1px solid rgba(255,255,255,.85);border-radius:15px;font-size:14px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.logo svg{width:17px;height:17px;fill:none;stroke:var(--orange);stroke-width:2.6;stroke-linecap:round}
+.badge{font:500 11.5px var(--mono);background:var(--ink);color:var(--paper);padding:2px 6px;border-radius:6px;font-style:normal}
+.where{font:400 12px var(--mono);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.where i{font-style:normal;color:var(--orange)}
+
+.hero{display:flex;flex-direction:column;gap:12px;padding-top:18px}
+h1{font-weight:600;font-size:46px;line-height:1.04;letter-spacing:-.04em;text-wrap:balance;max-width:16ch}
+.lead{font-size:17px;line-height:1.45;color:var(--soft);max-width:52ch}
+.sel{background:var(--sel);border-right:2.5px solid var(--blue);padding:0 .08em;margin:0 -.04em;border-radius:2px;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone}
+h2{font-weight:600;font-size:24px;line-height:1.15;letter-spacing:-.025em;text-wrap:balance}
+section{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+.tile{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:#fff;background:var(--t)}
+.tile svg{width:58%;height:58%;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tile.num{font:500 14px var(--mono);letter-spacing:-.02em}
+.t-claude{--t:var(--orange)}.t-codex{--t:var(--blue)}.t-dark{--t:var(--dark)}.t-violet{--t:var(--violet)}.t-green{--t:var(--green)}.t-gold{--t:var(--gold)}
+
+.dockbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);border-radius:20px;margin-top:6px}
+.dockbar .st{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.55)}
+.dockbar .tile{grid-row:1/3;width:44px;height:44px;border-radius:13px}
+.dockbar b{font:600 26px/1 var(--sans);letter-spacing:-.03em}
+.dockbar .st span{font-size:13px;color:var(--soft);line-height:1.25}
+
+.stage{position:relative;min-width:0}
+.cube{position:absolute;z-index:3;right:var(--r);top:var(--t);width:var(--w);height:auto;pointer-events:none}
+.win{position:relative;background:var(--glass);border:1px solid rgba(33,23,19,.09);border-radius:18px;overflow:hidden;height:100%}
+.tb{display:flex;align-items:center;gap:6px;padding:10px 15px;border-bottom:1px solid rgba(33,23,19,.08);font:500 12px var(--mono);color:var(--soft)}
+.tb i{flex:none;width:9px;height:9px;border-radius:50%;background:rgba(33,23,19,.16)}
+.tb i:first-child{background:var(--orange)}
+.tb span{margin-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb em{margin-left:auto;font-style:normal;white-space:nowrap;color:var(--mute);padding-left:8px}
+.wb{padding:14px 18px 16px}
+.win.cold .tb i:first-child,.win.fix .tb i:first-child{background:var(--blue)}
+.win.rm .tb i:first-child{background:var(--dark)}
+.win.hot{border-color:rgba(238,122,46,.45);background:rgba(255,255,255,.78)}
+.win.hot .tb{color:var(--orange)}
+.win.dark{background:#211814;border-color:#211814;color:#EDE6DE}
+.win.dark .tb{border-color:rgba(255,255,255,.09);color:#B9AEA4}.win.dark .tb i{background:rgba(255,255,255,.2)}.win.dark .tb i:first-child{background:var(--orange)}
+
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.dgrid .stage{display:flex;flex-direction:column}.dgrid .win{flex:1}
+.three .stage,.four .stage{display:flex;flex-direction:column}
+.three .win,.four .win{flex:1}
+.has-cube{padding-top:58px}
+
+.list{display:flex;flex-direction:column}
+.list li{position:relative;padding:8px 0 8px 18px;border-bottom:1px dashed rgba(33,23,19,.16);font-size:14.5px;line-height:1.35}
+.list li:last-child{border-bottom:0}
+.list li::before{content:"";position:absolute;left:2px;top:15px;width:7px;height:7px;border-radius:2px;background:var(--orange)}
+.win.rm .list li::before{background:var(--dark)}
+.win.fix .list li::before{background:var(--blue)}
+.win.dark .list li{border-color:rgba(255,255,255,.14)}
+
+.checks{display:flex;flex-direction:column}
+.checks li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed rgba(33,23,19,.16);font-size:14.5px;line-height:1.35}
+.checks li:last-child{border-bottom:0}
+.checks li::before{content:"";flex:none;width:16px;height:16px;margin-top:1px;border-radius:5px;border:2px solid var(--blue);background:rgba(255,255,255,.8)}
+.win.hot .checks li::before{border-color:var(--orange)}
+
+.rows li{display:flex;align-items:center;gap:13px;min-height:56px;padding:8px 0;border-bottom:1px dashed rgba(33,23,19,.16)}
+.rows li:last-child{border-bottom:0}
+.rows .tx{min-width:0;flex:1}
+.rows .tx b{display:block;font-size:15.5px;line-height:1.3}
+.rows .tx small{display:block;font-size:13.5px;color:var(--soft);line-height:1.35;margin-top:1px}
+.rows em{font:400 12px var(--mono);color:var(--mute);font-style:normal;white-space:nowrap;padding-left:8px}
+.rows .tile.num{font-size:13px}
+.new{font:500 11px var(--mono);color:var(--orange);border:1px solid var(--orange);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.pro{font:500 11px var(--mono);color:var(--violet);border:1px solid var(--violet);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:2px}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.duo{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;align-items:start}
+.side{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.6)}
+.side b{display:block;font-size:15.5px}
+.side p{font-size:14px;color:var(--soft);line-height:1.38;margin-top:2px}
+.line{display:flex;gap:12px;align-items:center;padding:12px 2px 6px;font-size:14.5px;line-height:1.4}
+.line .tile{width:30px;height:30px;border-radius:9px}
+
+.price{font:600 26px/1.1 var(--sans);letter-spacing:-.03em;margin-bottom:8px}
+.price span{display:block;font:400 12px var(--mono);color:var(--mute);letter-spacing:0;margin-top:5px}
+.win.dark .price span{color:#A39689}
+.cap{font:400 12px/1.45 var(--mono);color:var(--mute);margin-top:10px}
+.win.dark .cap{color:#A39689}
+
+.ask li{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed rgba(33,23,19,.16)}
+.ask li:last-child{border-bottom:0}
+.qn{font:500 13px var(--mono);color:var(--orange)}
+.qt{font-size:15px;line-height:1.35}
+.rec{font:500 12px var(--mono);color:var(--ink);background:var(--sel);border-right:2.5px solid var(--blue);padding:3px 8px;border-radius:3px;white-space:nowrap}
+
+/* уроки по модулям */
+.big{font:600 15px var(--sans);margin-bottom:12px}.big b{font-size:34px;letter-spacing:-.04em;margin-right:4px}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bars li{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr) 64px;gap:12px;align-items:center;font-size:14px}
+.bt{height:10px;border-radius:6px;background:rgba(33,23,19,.08);overflow:hidden}.bt i{display:block;height:100%;border-radius:6px;min-width:3px}
+.bars b{font:500 12.5px var(--mono);text-align:right;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font:400 12px var(--mono);color:var(--mute)}
+.legend>span{display:inline-flex;align-items:center;gap:7px}
+.mods{columns:2;column-gap:12px;margin-top:12px}
+.mods>.win{break-inside:avoid;margin-bottom:12px;height:auto;display:block}
+.lessons{display:flex;flex-direction:column}
+.ls{display:grid;grid-template-columns:20px 38px minmax(0,1fr) auto;gap:8px;align-items:start;padding:7px 0;border-top:1px dashed rgba(33,23,19,.13);font-size:14.5px;line-height:1.3}
+.lessons>.ls:first-child{border-top:0}
+.ls em,.subs em{font:400 11.5px var(--mono);font-style:normal;color:var(--mute);white-space:nowrap;padding-top:2px}
+.ln{font:500 12.5px var(--mono);color:var(--mute);padding-top:1px}
+.ls.todo .lt{font-weight:600}
+.ls.drop .lt,.ls.drop .ln{text-decoration:line-through;color:var(--mute)}
+.bx{width:18px;height:18px;border-radius:5px;border:2px solid rgba(33,23,19,.32);display:grid;place-items:center;background:rgba(255,255,255,.7);margin-top:-1px}
+.bx svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ls.ok .bx,.bx.on{background:var(--green);border-color:var(--green)}
+.ls.todo .bx{border-color:var(--orange)}
+.bx.s{width:13px;height:13px;border-radius:4px;border-width:1.6px;border-color:var(--blue);margin-top:2px}
+.subs ul{display:flex;flex-direction:column;gap:3px;padding:0 0 7px 66px;margin-top:-3px}
+.subs li{display:grid;grid-template-columns:13px minmax(0,1fr) auto;gap:8px;align-items:start;font-size:13px;line-height:1.3;color:var(--soft)}
+.win.cold .ls.todo .bx{border-color:var(--blue)}
+.win.prow .tb i:first-child{background:var(--violet)}
+.tb em small{font:inherit}
+.win.gift .tb i:first-child{background:var(--gold)}
+.win.cold .cap,.mods .cap{margin-top:8px}
+.vcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.vcol>b{display:block;font-size:15px;margin-bottom:4px;color:#fff}
+.done-list .ls{grid-template-columns:20px minmax(0,1fr)}
+.win.dark .ls{grid-template-columns:20px minmax(0,1fr) auto;border-color:rgba(255,255,255,.12);color:#EDE6DE}
+.win.dark .ls .bx{background:transparent;border-color:var(--orange)}
+.win.dark .ls em{color:#A39689}
+.tag{font:500 10.5px var(--mono);font-style:normal;padding:1px 5px;border-radius:4px;margin-left:4px;white-space:nowrap;vertical-align:1px;background:rgba(255,255,255,.12);color:#D8CEC4}
+.win.dark .ls .lt{font-weight:400}
+
+footer{font:400 12px/1.5 var(--mono);color:var(--mute);max-width:80ch}
+
+@media (max-width:980px){
+  .four,.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .three{grid-template-columns:1fr}
+  .dockbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pair{grid-template-columns:1fr}
+  .duo{grid-template-columns:1fr}
+  .mods{columns:1}
+  .vcols{grid-template-columns:1fr;gap:16px}
+  .bars li{grid-template-columns:minmax(0,1fr) 60px;row-gap:4px}
+  .bars .bt{grid-column:1/-1;grid-row:2}
+  .cube{width:var(--mw);top:var(--mt)}
+  .has-cube{padding-top:46px}
+  .three .stage.sc:not(:first-child){margin-top:58px}
+}
+@media (max-width:560px){
+  body{font-size:15px;line-height:1.32}
+  h1{font-size:32px}
+  h2{font-size:20px}
+  .four,.dgrid{grid-template-columns:1fr}
+  .where{display:none}
+  .ask li{grid-template-columns:22px 1fr;row-gap:5px}
+  .ask .rec{grid-column:2;justify-self:start;white-space:normal}
+  .rows em{display:none}
+  .keep .rows em{display:inline}
+  .ls{grid-template-columns:20px 34px minmax(0,1fr);row-gap:2px}
+  .ls em{grid-column:3}
+  .tb em .wh{display:none}
+  .subs ul{padding-left:62px}
+  .subs li{grid-template-columns:13px minmax(0,1fr)}
+  .subs em{grid-column:2}
+  .dockbar b{font-size:22px}
+}
+
+/* v2: пособие на бумаге OS 2.0. Идея: лестница из девяти ступеней, по которой читатель поднимается; у каждого шага наглядный пример на экране */
+[hidden]{display:none!important}
+main{max-width:1120px;gap:96px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:13px;background:var(--orange);color:#fff;font:600 15px var(--sans);text-decoration:none;text-align:center;transition:transform .18s,box-shadow .18s,background .18s;box-shadow:0 6px 16px -10px rgba(238,122,46,.9)}
+.pill:hover{transform:translateY(-2px);box-shadow:0 12px 22px -12px rgba(238,122,46,.9)}
+.pill.big{min-height:52px;padding:0 24px;font-size:16px;border-radius:15px}
+.pill.sm{min-height:34px;padding:0 13px;font-size:13.5px;border-radius:10px}
+.pill.wide{width:100%}
+.pill.dark{background:var(--ink);color:var(--paper);box-shadow:0 8px 18px -12px rgba(33,23,19,.9)}
+.pill.ghost2{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(33,23,19,.16)}
+.pill.ghost2:hover{box-shadow:inset 0 0 0 1.5px rgba(33,23,19,.32)}
+.pill.ok{background:var(--green)}
+.pill:focus-visible,a:focus-visible,.ct:focus-visible,.cbtn:focus-visible,.carousel:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.08;letter-spacing:-.035em}
+h3{font-weight:600;letter-spacing:-.02em}
+.tip{font-size:16.5px;line-height:1.45;color:var(--soft)}
+.lab{font:600 13px var(--sans);color:var(--orange);margin-bottom:8px}
+.sec-h{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
+.sec-h .tip{max-width:60ch}
+section{scroll-margin-top:16px}
+.tile.sm{width:28px;height:28px;border-radius:8px}
+.tile.grey{--t:#A69B92}
+.rec{font:500 12.5px var(--mono);color:var(--ink);background:var(--sel);border-right:2.5px solid var(--blue);padding:3px 8px;border-radius:3px;white-space:nowrap}
+
+/* появление */
+.js .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+.js .ap{opacity:0;transform:translateY(12px);transition:opacity .5s ease var(--d,0s),transform .6s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
+.js .in .ap{opacity:1;transform:none}
+
+/* первый экран */
+.hero3{position:relative;margin-top:-6px}
+.h-art{position:relative;overflow:hidden}
+.art-in{position:relative}
+.stairs{display:block;width:100%;height:auto;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 14%,#000 94%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 14%,#000 94%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%);mask-composite:intersect}
+.c-joy{position:absolute;left:63.5%;bottom:77.3%;width:9.5%;height:auto;animation:bob 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.c-point{position:absolute;left:79%;bottom:3%;width:10.5%;height:auto;animation:sway 3.4s ease-in-out infinite;transform-origin:70% 100%}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes sway{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}
+.spot{position:absolute;width:32.5%;height:7.4%;border-radius:10px;z-index:4;transition:background .2s}
+.spot:hover,.spot:focus-visible{background:rgba(255,255,255,.18)}
+.spot span{position:absolute;right:-8px;top:50%;transform:translate(100%,-50%) scale(.9);opacity:0;pointer-events:none;background:var(--ink);color:#fff;font:600 13px var(--sans);padding:6px 10px;border-radius:9px;white-space:nowrap;transition:opacity .15s,transform .15s}
+.spot:hover span,.spot:focus-visible span{opacity:1;transform:translate(100%,-50%) scale(1)}
+.h-tx{position:absolute;left:0;top:7%;width:39%;z-index:5;display:flex;flex-direction:column;gap:18px}
+.hero3 h1{font-size:clamp(40px,4.6vw,56px);max-width:11ch}
+.hero3 .lead{font-size:17.5px;max-width:36ch}
+.inside{display:flex;flex-direction:column;gap:7px;margin-top:2px}
+.inside li{display:flex;gap:9px;align-items:center;font:500 14.5px var(--sans);color:var(--soft)}
+.inside svg{flex:none;width:18px;height:18px;padding:3px;border-radius:50%;background:var(--green);fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* чат и система */
+.vs{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:stretch;margin-top:24px}
+.vs-col{display:flex;flex-direction:column;border-radius:24px;overflow:hidden}
+.vs-col.chat{background:#E4DFD9;transform:rotate(-1.2deg);filter:saturate(.6)}
+.vs-col.sys{background:#fff;box-shadow:0 0 0 2px rgba(238,122,46,.5),0 30px 50px -30px rgba(238,122,46,.55);transform:rotate(.8deg)}
+.vs-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid rgba(33,23,19,.08);font-size:16px}
+.vs-h .files{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.fchip{display:inline-flex;align-items:center;gap:4px;font:500 11.5px var(--mono);padding:3px 7px;border-radius:7px;background:rgba(33,23,19,.06);color:var(--mute);transition:background .4s var(--d),color .4s var(--d)}
+.fchip svg,.pl-files svg,.d-files svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.in .fchip{background:var(--sel);color:var(--ink)}
+.vs-body{flex:1;display:flex;flex-direction:column;gap:12px;padding:18px}
+.bub{max-width:92%;padding:12px 14px;border-radius:18px;font-size:14.5px;line-height:1.42}
+.bub.me{align-self:flex-end;border-radius:18px 18px 5px 18px}
+.bub.ai{align-self:flex-start;border-radius:18px 18px 18px 5px;background:#fff;box-shadow:0 0 0 1px rgba(33,23,19,.07)}
+.bub.long{background:#CFC8C0;color:#4E453E;font-size:13.5px}
+.again{display:block;font:600 12px var(--sans);color:#B0492B;margin-bottom:4px}
+.bub.dull{color:#7A716A}
+.squig{text-decoration:underline wavy rgba(198,64,40,.75);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.bub.short{background:var(--ink);color:#fff;font-weight:500}
+.ticks{display:flex;flex-direction:column;gap:6px;padding-left:2px}
+.tick{display:flex;gap:8px;align-items:center;font:500 13.5px var(--sans);color:var(--soft);opacity:0;transform:translateX(-8px);transition:opacity .4s var(--d),transform .4s var(--d)}
+.in .tick{opacity:1;transform:none}
+.tick svg,.okc svg{width:18px;height:18px;flex:none;padding:3px;border-radius:50%;background:var(--green);fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.bub.warm{background:rgba(238,122,46,.1);box-shadow:inset 3px 0 0 var(--orange);color:var(--ink);font-size:15px}
+.vs-f{display:flex;gap:10px;align-items:center;padding:14px 18px;font:600 14.5px/1.35 var(--sans);border-top:1px solid rgba(33,23,19,.08)}
+.vs-f svg{flex:none;width:24px;height:24px;padding:5px;border-radius:50%;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.vs-f.bad{color:#7A3B2A}.vs-f.bad svg{background:#C64028}
+.vs-f.good svg{background:var(--green)}
+.vs-mid{display:grid;place-items:center;z-index:2}
+.vs-mid span{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font:700 15px var(--mono);box-shadow:0 0 0 6px var(--paper)}
+.plate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-top:34px;padding:26px 28px 0;border-radius:24px;background:#211814;color:#EDE6DE;overflow:hidden}
+.pl-tx{display:flex;flex-direction:column;gap:12px;padding-bottom:26px}
+.plate h3{font-size:clamp(22px,2.4vw,28px);line-height:1.12;color:#fff;max-width:26ch}
+.plate p{font-size:16px;line-height:1.45;color:#CFC5BB;max-width:60ch}
+.pl-files{display:flex;flex-wrap:wrap;gap:10px}
+.pl-files li{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.08);font:500 14px var(--sans);color:#fff}
+.pl-files svg{width:17px;height:17px;color:#F2B184}
+.pl-files i{font:700 12px var(--mono);font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--orange);color:#fff;animation:pulse 2.4s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.pl-out{font-weight:600;color:#fff!important}
+.pl-cube{width:140px;height:auto;margin-bottom:-10px}
+
+/* любая нейросеть */
+.any2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.an-tx{display:flex;flex-direction:column;gap:14px}
+.an-tx .tip{max-width:46ch}
+.an-vis{position:relative;display:flex;flex-direction:column;align-items:center;padding:20px;border-radius:28px;background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(33,23,19,.06)}
+.slot{position:relative;width:150px;height:160px}
+.aif{position:absolute;inset:0;margin:0;display:grid;place-items:end center;opacity:0;animation:cyc 9s infinite}
+.aif img{width:130px;height:auto}
+.aif.a1{animation-delay:3s}.aif.a2{animation-delay:6s}
+@keyframes cyc{0%{opacity:0;transform:translateY(16px) scale(.9)}5%,30%{opacity:1;transform:none}36%,100%{opacity:0;transform:translateY(-10px) scale(.95)}}
+.beam{display:flex;gap:26px;height:46px}
+.beam i{width:3px;height:100%;background:repeating-linear-gradient(to bottom,var(--orange) 0 6px,transparent 6px 12px);background-size:3px 12px;animation:flow .8s linear infinite;border-radius:2px}
+.beam i:nth-child(2){background-image:repeating-linear-gradient(to bottom,var(--blue) 0 6px,transparent 6px 12px)}
+@keyframes flow{to{background-position:0 -12px}}
+.an-fold{position:relative;width:min(250px,72%)}
+.fold{width:100%;height:auto;display:block;filter:drop-shadow(0 16px 20px rgba(33,23,19,.16))}
+.fchips{position:absolute;left:8%;right:8%;top:32%;bottom:12%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-content:center}
+.fchips span{font:500 12.5px var(--mono);background:rgba(255,255,255,.9);padding:4px 9px;border-radius:7px}
+.an-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin-top:18px}
+.an-l li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(33,23,19,.07);animation:lit 9s infinite}
+.an-l li.l1{animation-delay:3s}.an-l li.l2{animation-delay:6s}
+@keyframes lit{0%,4%{box-shadow:0 0 0 1px rgba(33,23,19,.07)}5%,30%{box-shadow:0 0 0 2px var(--orange)}36%,100%{box-shadow:0 0 0 1px rgba(33,23,19,.07)}}
+.an-l b{font-size:15px}.an-l span{font-size:13px;color:var(--soft);line-height:1.3}
+
+/* маршрут */
+.route{display:grid;grid-template-columns:210px minmax(0,1fr);gap:30px;align-items:start}
+.rail{position:sticky;top:18px}
+.rail-in{position:relative;padding:16px 14px;border-radius:20px;background:rgba(255,255,255,.6);box-shadow:0 0 0 1px rgba(33,23,19,.06)}
+.rail-h{font:600 13px var(--sans);color:var(--mute);margin:0 0 10px 4px}
+.rail ol{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px}
+.rail a{display:flex;align-items:center;gap:10px;padding:6px 4px;border-radius:10px;text-decoration:none;color:var(--soft);font:500 14px/1.2 var(--sans);transition:color .2s,background .2s}
+.rail a:hover{background:rgba(33,23,19,.05)}
+.rail a i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 12.5px var(--mono);font-style:normal;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(33,23,19,.18);transition:background .25s,color .25s,box-shadow .25s,transform .25s}
+.rail a.done i{background:var(--green);color:#fff;box-shadow:none}
+.rail a.on{color:var(--ink);font-weight:600}
+.rail a.on i{background:var(--orange);color:#fff;box-shadow:0 0 0 4px rgba(238,122,46,.2);transform:scale(1.08)}
+.rail-bar{position:absolute;left:30px;top:52px;bottom:24px;width:3px;border-radius:2px;background:rgba(33,23,19,.1)}
+.rail-bar i{display:block;width:100%;height:0;border-radius:2px;background:linear-gradient(var(--orange),var(--blue))}
+.rail-m{display:none}
+.steps{display:flex;flex-direction:column;gap:18px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:26px;align-items:center;padding:26px;border-radius:26px;background:rgba(255,255,255,.72);box-shadow:0 0 0 1px rgba(33,23,19,.06);scroll-margin-top:20px}
+.js .step{opacity:0;transform:translateY(40px) scale(.98);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.js .step.in{opacity:1;transform:none}
+.step.hot{box-shadow:0 0 0 2px rgba(238,122,46,.55),0 24px 40px -30px rgba(238,122,46,.6)}
+.st-tx{display:flex;flex-direction:column;gap:12px}
+.st-top{display:flex;align-items:center;gap:10px}
+.st-top .tile{width:40px;height:40px;border-radius:12px}
+.st-n{font:500 13px var(--mono);color:var(--mute)}
+.mark{margin-left:auto;font:600 13px var(--sans);color:#fff;background:var(--orange);padding:6px 11px;border-radius:9px;text-decoration:none;white-space:nowrap;animation:pulse 2.4s ease-in-out infinite}
+.step h3{font-size:clamp(24px,2.4vw,30px);line-height:1.1}
+.st-t{font-size:16.5px;line-height:1.45}
+.st-do{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(63,167,114,.45)}
+.do-ic{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--green);color:#fff;font:700 15px var(--sans);margin-top:1px}
+.st-do b{display:block;font:600 12.5px var(--sans);color:var(--green);margin-bottom:2px}
+.st-do p{font-size:15.5px;line-height:1.4;font-weight:500;color:var(--ink)}
+.st-s{font-size:14.5px;line-height:1.4;color:var(--soft);padding:10px 12px;border-radius:12px;background:rgba(238,122,46,.08)}
+.st-s b{display:block;font:600 12.5px var(--sans);color:var(--orange);margin-bottom:2px}
+.st-m{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--soft)}
+.st-demo{display:grid;place-items:center;min-height:250px;padding:20px;border-radius:20px;background:linear-gradient(160deg,rgba(239,235,229,.9),rgba(232,226,218,.9));overflow:hidden}
+.st-demo>*{width:100%}
+.d-win{background:#fff;height:auto}
+.d-files li{display:grid;grid-template-columns:20px 1fr auto;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px dashed rgba(33,23,19,.13);font:500 13.5px var(--mono)}
+.d-files li:last-child{border-bottom:0}
+.d-files li.dir{grid-template-columns:28px 1fr;font-family:var(--sans);font-size:15px}
+.d-files em{font:600 11px var(--sans);font-style:normal;color:#fff;background:var(--green);padding:2px 7px;border-radius:6px}
+.d-rules li{display:flex;flex-direction:column;gap:2px;padding:9px 0;border-bottom:1px dashed rgba(33,23,19,.13)}
+.d-rules li:last-child{border-bottom:0}
+.d-rules b{font:600 12.5px var(--mono);color:var(--orange)}
+.d-rules span{font-size:14.5px}
+.d-mem{display:flex;flex-direction:column;gap:10px}
+.mem-card{padding:12px 14px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(33,23,19,.07);display:flex;flex-direction:column;gap:4px;max-width:88%}
+.mem-card p{font-size:14.5px}
+.mem-card small{font:400 11.5px var(--mono);color:var(--mute)}
+.mem-d{display:inline-block;font:600 11.5px var(--mono);color:var(--blue);margin-right:6px}
+.d-mem .bub.me{background:var(--ink);color:#fff}
+.d-mem .bub.me .mem-d{color:#9BD3E8}
+.okc{display:inline-flex;vertical-align:-4px;margin-right:6px}
+.d-style{display:flex;flex-direction:column;gap:12px}
+.sty{padding:14px 16px;border-radius:16px;display:flex;flex-direction:column;gap:6px}
+.sty .lbl{display:flex;gap:6px;align-items:center;font:600 12.5px var(--sans)}
+.sty .lbl svg{width:18px;height:18px;padding:3px;border-radius:50%;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round}
+.sty p{font-size:16px;line-height:1.35}
+.sty.bad{background:#E4DFD9;color:#7A716A}.sty.bad .lbl{color:#B0492B}.sty.bad .lbl svg{background:#C64028}
+.sty.bad p{text-decoration:line-through;text-decoration-color:rgba(198,64,40,.6)}
+.sty.good{background:#fff;box-shadow:inset 3px 0 0 var(--orange),0 0 0 1px rgba(33,23,19,.06)}.sty.good .lbl{color:var(--green)}.sty.good .lbl svg{background:var(--green)}
+.d-two{display:grid;grid-template-columns:minmax(0,1fr) 90px minmax(0,1fr);gap:8px;align-items:center}
+.ai-card{padding:14px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(33,23,19,.07);display:flex;flex-direction:column;gap:6px}
+.ai-n{display:flex;align-items:center;gap:7px;font:600 14px var(--sans)}
+.ai-n i{width:10px;height:10px;border-radius:50%}
+.cl .ai-n i{background:var(--orange)}.cx .ai-n i{background:var(--blue)}
+.ai-card p{font-size:14px;line-height:1.35;color:var(--soft)}
+.d-mid{position:relative;display:grid;place-items:center;height:90px}
+.mid-fold{width:80px;height:auto}
+.token{position:absolute;top:8px;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:8px;background:var(--ink);display:grid;place-items:center;animation:pass 2.8s ease-in-out infinite}
+.token svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2}
+@keyframes pass{0%{transform:translateX(-46px)}45%,55%{transform:translateX(0) translateY(14px)}100%{transform:translateX(46px)}}
+.d-design{display:flex;flex-direction:column;gap:16px;align-items:center}
+.pal{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(33,23,19,.07)}
+.pal i{width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 1px rgba(33,23,19,.12)}
+.aa{font:700 22px var(--sans);margin-left:6px}
+.pal small{font:400 12px var(--mono);color:var(--mute)}
+.fan{position:relative;height:170px;width:100%}
+.mini{position:absolute;left:50%;top:0;width:112px;height:140px;margin-left:-56px;border-radius:12px;background:#FBF7F1;box-shadow:0 10px 20px -12px rgba(33,23,19,.5),0 0 0 1px rgba(33,23,19,.07);padding:12px 10px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.mini::before{content:"";display:block;height:6px;width:34px;border-radius:3px;background:var(--orange)}
+.mini b{font:700 12.5px/1.15 var(--sans);letter-spacing:-.01em;overflow-wrap:anywhere}
+.mini span{height:5px;border-radius:3px;background:rgba(33,23,19,.14)}
+.mini .w2{width:60%}
+.js .fan .mini.s0{transform:rotate(-12deg) translateX(-74px) translateY(14px)}
+.js .fan .mini.s2{transform:rotate(12deg) translateX(74px) translateY(14px)}
+.fan .mini.s0{transform:rotate(-12deg) translateX(-74px) translateY(14px)}
+.fan .mini.s1{z-index:2}
+.fan .mini.s2{transform:rotate(12deg) translateX(74px) translateY(14px)}
+.js .fan .mini.ap{opacity:0}
+.js .in .fan .mini.s0{opacity:1;transform:rotate(-12deg) translateX(-74px) translateY(14px)}
+.js .in .fan .mini.s1{opacity:1;transform:none}
+.fan .mini.s2{text-align:right}.fan .mini.s2::before{margin-left:auto}.fan .mini.s2 span{align-self:flex-end;width:80%}
+.js .in .fan .mini.s2{opacity:1;transform:rotate(12deg) translateX(74px) translateY(14px)}
+.d-skill{display:flex;flex-direction:column;align-items:center;gap:10px}
+.cmd{display:flex;align-items:center;gap:10px;width:100%;padding:12px 12px 12px 16px;border-radius:14px;background:#fff;box-shadow:0 0 0 1.5px rgba(33,23,19,.12);font:500 15px var(--sans)}
+.cmd span{flex:1}
+kbd{font:600 12px var(--mono);padding:5px 8px;border-radius:7px;background:var(--ink);color:#fff}
+.arrow{font:600 22px var(--sans);color:var(--orange)}
+.row5{display:flex;gap:8px;justify-content:center}
+.mini.sm{position:static;margin:0;width:64px;height:80px;padding:8px 7px;gap:4px}
+.mini.sm::before{width:20px;height:4px}
+.mini.sm b{height:8px;width:80%;border-radius:3px;background:var(--ink)}
+.mini.sm span{height:4px}
+.d-team{position:relative}
+.d-team ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;position:relative;z-index:1}
+.d-team li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px}
+.tm-av{width:66px;height:66px;object-fit:contain}
+.tm-you{width:56px;height:56px;margin:5px 0;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font:600 15px var(--sans)}
+.d-team b{font-size:13.5px;line-height:1.2}
+.d-team small{font-size:12px;color:var(--soft);line-height:1.25}
+.tm-line{position:absolute;left:12%;right:12%;top:36px;height:2px;background:repeating-linear-gradient(to right,rgba(33,23,19,.25) 0 6px,transparent 6px 12px)}
+.tm-line i{position:absolute;top:-5px;left:0;width:12px;height:12px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px rgba(238,122,46,.25);animation:run 3.2s ease-in-out infinite}
+@keyframes run{0%{left:0}100%{left:calc(100% - 12px)}}
+.d-phone{display:flex;align-items:center;justify-content:center;gap:12px}
+.ph-chips>span{white-space:normal!important;max-width:150px}
+.phone{width:220px;border-radius:30px;background:#211814;padding:8px;box-shadow:0 24px 40px -24px rgba(33,23,19,.7)}
+.ph-top{display:flex;align-items:center;gap:8px;padding:8px 10px;color:#fff;font-size:14px}
+.ph-top small{color:#A39689;font-size:12px}
+.ph-av{width:30px;height:30px;border-radius:50%;background:#F4EBDD;display:grid;place-items:center;overflow:hidden}
+.ph-av img{width:26px;height:auto}
+.ph-body{display:flex;flex-direction:column;gap:8px;padding:12px 10px 14px;border-radius:22px;background:#E9E2D8;min-height:190px;justify-content:flex-end}
+.voice{align-self:flex-end;display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:16px 16px 4px 16px;background:#D9F2C9}
+.play{width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:10px}
+.wave{display:flex;align-items:center;gap:2px}
+.wave i{width:3px;border-radius:2px;background:#5C8A4A}
+.voice small{font:500 11px var(--mono);color:#5C8A4A}
+.d-phone .bub.ai{font-size:13px;max-width:96%}
+.ph-chips{display:flex;flex-direction:column;gap:8px}
+.ph-chips>span{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:#fff;font:500 13px var(--sans);box-shadow:0 0 0 1px rgba(33,23,19,.07);white-space:nowrap}
+.rail-m b,.rail-m span{white-space:nowrap}
+
+/* быстрая победа */
+.quick{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:30px;padding:32px;border-radius:30px;background:#fff;box-shadow:0 0 0 2px rgba(238,122,46,.45),0 40px 60px -44px rgba(238,122,46,.7);scroll-margin-top:16px}
+.q-l{display:flex;flex-direction:column;gap:14px}
+.q-l h2{max-width:14ch}
+.q-steps{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.q-steps li{display:flex;gap:14px;align-items:flex-start}
+.qn{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--orange);color:#fff;font:700 16px var(--sans)}
+.q-steps div{display:flex;flex-direction:column;gap:1px;padding-top:2px}
+.q-steps b{font-size:16.5px}
+.q-steps div span{font-size:14.5px;color:var(--soft);line-height:1.38}
+.pwin{border-radius:20px;background:#211814;overflow:hidden;box-shadow:0 24px 40px -26px rgba(33,23,19,.8)}
+.ptb{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-bottom:1px solid rgba(255,255,255,.08);font:500 12.5px var(--mono);color:#B9AEA4}
+.ptb>span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdots{display:flex;gap:6px}.pdots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.2)}.pdots i:first-child{background:var(--orange)}
+.pv{position:relative}
+.pv pre{margin:0;padding:16px 18px 70px;color:#EDE6DE;font:400 13px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.pv.clip{max-height:330px;overflow:hidden}
+.pv.clip::after{content:"";position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(rgba(33,24,20,0),#211814 70%);pointer-events:none}
+#more{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;white-space:nowrap}
+#more:hover{transform:translateX(-50%) translateY(-2px)}
+.pill.ghost-d{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
+.bridge{grid-column:1/-1;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:16px 20px;border-radius:16px;background:rgba(238,122,46,.1);color:var(--ink);text-decoration:none;font:500 16px/1.42 var(--sans);transition:background .2s}
+.bridge:hover{background:rgba(238,122,46,.18)}
+.bridge i{font-style:normal;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--orange);color:#fff;font-size:18px}
+
+/* самопроверка */
+.ck2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px;align-items:start}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ct{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 14px 16px;border-radius:20px;background:rgba(255,255,255,.8);box-shadow:0 0 0 1.5px rgba(33,23,19,.08);transition:background .25s,box-shadow .25s,transform .2s}
+.ct:hover{transform:translateY(-3px);box-shadow:0 0 0 1.5px rgba(33,23,19,.18),0 14px 24px -18px rgba(33,23,19,.5)}
+.ct .tile{width:36px;height:36px;border-radius:11px;margin-bottom:4px;transition:filter .25s}
+.ct-n{font:500 12px var(--mono);color:var(--mute)}
+.ct b{font-size:16.5px;line-height:1.15}
+.ct small{font-size:13.5px;line-height:1.35;color:var(--soft)}
+.ct-ok{position:absolute;right:12px;top:12px;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(33,23,19,.2);display:grid;place-items:center;transition:background .25s,box-shadow .25s}
+.ct-ok svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .2s}
+.ct[aria-pressed="true"]{background:rgba(63,167,114,.12);box-shadow:0 0 0 2px var(--green)}
+.ct[aria-pressed="true"] .ct-ok{background:var(--green);box-shadow:none}
+.ct[aria-pressed="true"] .ct-ok svg{opacity:1}
+.ct.pop{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{40%{transform:scale(1.05)}100%{transform:none}}
+.ck-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.res{position:sticky;top:18px;display:flex;flex-direction:column;gap:20px;padding:26px 24px 24px;border-radius:26px;background:#211814;color:#EDE6DE;overflow:hidden;min-height:260px;scroll-margin-top:16px}
+.r-top{display:flex;gap:18px;align-items:center}
+.r-ring{position:relative;flex:none;width:110px;height:110px}
+.ring{width:110px;height:110px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11}
+.r0{stroke:rgba(255,255,255,.12)}
+.r1{stroke:var(--orange);stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1),stroke .3s}
+.r1.full{stroke:var(--green)}
+.ring-n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-n b{font:600 34px/1 var(--sans);letter-spacing:-.03em}
+.ring-n small{font:400 11.5px var(--mono);color:#A39689;margin-top:3px}
+.r-head{display:flex;flex-direction:column;gap:8px;min-width:0}
+.verdict{font:600 23px/1.15 var(--sans);color:#fff}
+.verdict:empty{display:none}
+.r-t{font-size:15.5px;line-height:1.42;color:#CFC5BB}
+#rBody{display:flex;flex-direction:column;gap:18px}
+.res .lab{color:#F2B184}
+.nx{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.07)}
+.nx-row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;color:#fff;text-decoration:none}
+.nx-row b{font-size:17px;border-bottom:1.5px dashed rgba(255,255,255,.35)}
+.res .rec{background:rgba(42,159,201,.28);color:#EAF6FB;border-color:#6CC6E6;white-space:normal}
+.nx-s{font-size:14px;line-height:1.4;color:#B9AEA4;margin-top:10px}
+.r-p{font-size:15.5px;line-height:1.45;color:#fff;padding-left:14px;border-left:3px solid var(--orange)}
+.r-code{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:#CFC5BB}
+.r-code b{font:600 14px var(--mono);color:#fff;padding:4px 9px;border-radius:7px;border:1.5px dashed rgba(255,255,255,.45)}
+.r-joy{position:absolute;right:10px;top:12px;width:78px;height:auto;opacity:0;transform:translateY(-16px);transition:opacity .4s,transform .4s;pointer-events:none}
+.res.top .r-joy{opacity:1;transform:none}
+.res.top .r-head{padding-right:70px}
+
+/* команда */
+.team{display:flex;flex-direction:column;align-items:center;text-align:center}
+.tm-tx{display:flex;flex-direction:column;gap:12px;align-items:center;max-width:620px}
+.carousel{position:relative;width:min(900px,100%);height:330px;margin-top:10px;touch-action:pan-y;cursor:grab;user-select:none}
+.ring3{position:absolute;inset:0}
+.ag{position:absolute;left:50%;bottom:52px;width:180px;transition:opacity .2s;will-change:transform}
+.ag-img{width:100%;height:190px;object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 14px 14px rgba(33,23,19,.18))}
+.floor{position:absolute;left:12%;right:12%;bottom:30px;height:60px;border-radius:50%;background:radial-gradient(closest-side,rgba(33,23,19,.14),rgba(33,23,19,0))}
+.car-cap{display:flex;align-items:center;gap:18px;margin-top:-8px}
+.cap-tx{display:flex;flex-direction:column;gap:2px;min-width:190px}
+.cap-tx b{font:600 26px var(--sans);letter-spacing:-.02em}
+.cap-tx span{font-size:15px;color:var(--soft)}
+.cbtn{all:unset;box-sizing:border-box;cursor:pointer;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 0 0 1.5px rgba(33,23,19,.14);font:600 20px var(--sans);transition:transform .15s,background .15s}
+.cbtn:hover{transform:scale(1.06);background:var(--ink);color:#fff}
+.dots{display:flex;gap:7px;margin-top:16px}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(33,23,19,.18);cursor:pointer;transition:background .2s,width .2s}
+.dots i.on{width:24px;border-radius:5px;background:var(--orange)}
+
+/* практикум */
+.prak{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:34px;align-items:start;scroll-margin-top:16px}
+.pk-photo{position:sticky;top:18px;border-radius:28px;overflow:visible}
+.dphoto{display:block;width:100%;aspect-ratio:4/5;height:auto;object-fit:cover;object-position:50% 20%;border-radius:28px;box-shadow:0 30px 50px -30px rgba(33,23,19,.6)}
+.ph-cap{position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ph-cap b{font-size:17px}.ph-cap span{font-size:13.5px;color:var(--soft);line-height:1.35}
+.ph-cube{position:absolute;right:26px;top:-62px;width:96px;height:auto}
+.pk-main{display:flex;flex-direction:column;gap:16px}
+.pk-main h2{max-width:15ch}
+.mods-h{font:600 15px var(--sans);margin-top:6px}
+.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mods li{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.8);box-shadow:0 0 0 1px rgba(33,23,19,.07)}
+.mk{font:500 12px var(--mono);color:var(--orange)}
+.mods b{font-size:15px;line-height:1.2}
+.mods em{font-style:normal;font-size:13px;color:var(--soft)}
+.buy{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.coupon{position:relative;display:flex;align-items:stretch;border-radius:18px;background:#211814;color:#fff;overflow:hidden}
+.coupon::before,.coupon::after{content:"";position:absolute;left:150px;width:22px;height:22px;border-radius:50%;background:var(--paper);margin-left:-11px}
+.coupon::before{top:-11px}.coupon::after{bottom:-11px}
+.cp-l{flex:none;width:150px;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:16px 18px;border-right:2px dashed rgba(255,255,255,.3)}
+.cp-l small{font:500 12px var(--sans);color:#A39689}
+.cp-l b{font:700 28px var(--mono);letter-spacing:.04em}
+.cp-r{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 14px 22px;font-size:15px;color:#CFC5BB;flex-wrap:wrap}
+.cp-r .pill.dark{background:rgba(255,255,255,.14);color:#fff}
+.works h3,.revs2 h3{font-size:clamp(22px,2.4vw,28px);margin-bottom:18px}
+.marq{overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)}
+.mq{display:flex;gap:16px;width:max-content;animation:mq 46s linear infinite}
+.marq:hover .mq{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(calc(-50% - 8px))}}
+.wk{margin:0;width:290px;display:flex;flex-direction:column;gap:10px}
+.wk-img{display:block;width:100%;height:210px;object-fit:cover;object-position:50% 0;border-radius:16px;box-shadow:0 0 0 1px rgba(33,23,19,.08),0 16px 26px -20px rgba(33,23,19,.6);background:#fff}
+.wk figcaption{display:flex;flex-direction:column;gap:1px;padding:0 4px}
+.wk figcaption b{font-size:15px}.wk figcaption span{font-size:13.5px;color:var(--soft);line-height:1.3}
+.rv-grid{columns:3;column-gap:16px}
+@media (max-width:1000px){.rv-grid{columns:2}}
+.rvw{position:relative;margin:0 0 18px;break-inside:avoid;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px rgba(33,23,19,.08),0 20px 30px -24px rgba(33,23,19,.5);background:#fff}
+.rvw img{display:block;width:100%;height:auto}
+.rvw svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rvw path{fill:none;stroke:#EE7A2E;stroke-width:4;stroke-linecap:round;opacity:.9;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .7s cubic-bezier(.4,0,.2,1) var(--d)}
+.rvw.in path{stroke-dashoffset:0}
+footer a{color:var(--soft)}
+.float{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;padding:12px 18px;border-radius:999px;background:#211814;color:#fff;font:600 14.5px var(--sans);text-decoration:none;box-shadow:0 12px 28px -10px rgba(33,23,19,.6);white-space:nowrap}
+.float b{color:#F2B184}
+
+@media (max-width:1060px){.mods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:980px){
+  .route{grid-template-columns:1fr}
+  .rail{display:none}
+  .rail-m{display:flex;position:sticky;top:0;z-index:15;align-items:center;gap:10px;margin:0 -4px 12px;padding:10px 14px 12px;border-radius:0 0 16px 16px;background:rgba(239,235,229,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 1px 0 rgba(33,23,19,.08);font-size:14px;opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .2s,transform .2s;overflow:hidden}
+  .rail-m{margin-bottom:-48px}
+  .rail-m.show{opacity:1;transform:none}
+  .rail-m span{font:500 12.5px var(--mono);color:var(--mute)}
+  .rail-m>i{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(33,23,19,.08)}
+  .rail-m>i b{display:block;height:100%;width:0;background:linear-gradient(to right,var(--orange),var(--blue))}
+  .step{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  main{gap:72px}
+  .h-tx{position:static;width:100%;padding-top:16px}
+  .hero3 h1{max-width:12ch}
+  .h-art{margin:6px -16px 0}
+  .art-in{width:150%;margin-left:-40%}
+  .vs{grid-template-columns:1fr;gap:0}
+  .vs-mid{height:56px;margin:-10px 0}
+  .vs-col.chat,.vs-col.sys{transform:none}
+  .any2,.quick,.ck2,.prak{grid-template-columns:minmax(0,1fr)}
+  .hero3{display:flex;flex-direction:column}.h-tx{order:-1}
+  .res{position:static}
+  .pk-photo{position:relative;max-width:420px;margin-top:60px}
+}
+@media (max-width:600px){
+  body{font-size:15.5px}
+  main{gap:64px}
+  .hero3 h1{font-size:38px}
+  .hero3 .lead{font-size:16.5px}
+  .tip,.st-t{font-size:16px}
+  .vs-h{flex-wrap:wrap}.vs-h .files{margin-left:0;width:100%;justify-content:flex-start}
+  .plate{grid-template-columns:1fr;padding:22px 20px 0}.pl-cube{justify-self:end;width:104px;margin-top:-30px}.pl-tx{padding-bottom:0}
+  .an-l{grid-template-columns:1fr}
+  .step{padding:18px;gap:18px;border-radius:22px}
+  .st-demo{padding:14px;min-height:0}
+  .mini.sm{width:46px;height:58px;padding:6px 5px}.row5{gap:6px}
+  .cmd{font-size:14px}
+  .d-two{grid-template-columns:1fr;justify-items:stretch}.d-mid{height:70px}
+  .token{animation:pass-v 2.8s ease-in-out infinite}
+  @keyframes pass-v{0%{transform:translateY(-26px)}50%{transform:translateY(6px)}100%{transform:translateY(34px)}}
+  .d-team ul{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}.tm-line{display:none}
+  .d-phone{flex-direction:column}.ph-chips{flex-direction:row;flex-wrap:wrap;justify-content:center}
+  .quick{padding:20px;border-radius:24px;gap:22px}
+  .tiles{grid-template-columns:1fr 1fr;gap:8px}
+  .ct{padding:12px 11px;border-radius:16px}.ct b{font-size:15px}.ct small{font-size:12.5px}.ct .tile{width:30px;height:30px}.ct-ok{width:22px;height:22px;right:9px;top:9px}
+  .res{padding:20px 18px}
+  .r-ring,.ring{width:92px;height:92px}.ring-n b{font-size:28px}.verdict{font-size:20px}
+  .carousel{height:250px}.ag{width:130px;bottom:44px}.ag-img{height:140px}
+  .cap-tx{min-width:0}.cap-tx b{font-size:22px}.car-cap{gap:12px}
+  .mods{grid-template-columns:1fr 1fr;gap:8px}.mods li{padding:10px 12px}
+  .coupon{flex-direction:column}.coupon::before,.coupon::after{display:none}.cp-l{width:auto;border-right:0;border-bottom:2px dashed rgba(255,255,255,.3);flex-direction:row;align-items:baseline;gap:10px}.cp-r{padding:14px 18px}
+  .wk{width:240px}.wk-img{height:170px}
+  .rv-grid{columns:auto;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -16px;padding:0 16px 12px}
+  .rv-grid{align-items:flex-start}
+  .rvw{flex:none;width:84%;scroll-snap-align:start;margin:0;align-self:flex-start}
+}
+@media (prefers-reduced-motion:reduce){
+  .js .rv,.js .step,.js .ap,.tick{opacity:1!important;transform:none!important;transition:none!important}
+  .c-joy,.c-point,.mark,.pl-files i,.beam i,.token,.tm-line i,.mq,.an-l li{animation:none!important}
+  .aif{animation:none;opacity:0}.aif.a0{opacity:1}
+  .rvw path{stroke-dashoffset:0;transition:none}
+  .pill:hover,.ct:hover{transform:none}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="menubar"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M2.5 12h19M5.3 5.3l13.4 13.4M18.7 5.3 5.3 18.7"/></svg>MIRONOVA AI</span><span class="where">Диана Миронова · <i>пособие</i></span></div>
+<section class="hero3"><div class="h-art" aria-hidden="false"><div class="art-in"><img class="stairs" src="img/stairs.webp" alt="Лестница из девяти ступеней, наверху папка" width="1536" height="1024"><img class="c-joy" src="img/cube-joy.webp" alt="" width="300" height="269"><img class="c-point" src="img/cube-point.webp" alt="" width="320" height="301"><a class="spot" href="#s1" style="left:37.11%;top:88.28%" aria-label="Шаг 1. Рабочее место"><span>Рабочее место</span></a><a class="spot" href="#s2" style="left:38.80%;top:79.49%" aria-label="Шаг 2. Файл правил"><span>Файл правил</span></a><a class="spot" href="#s3" style="left:41.99%;top:71.19%" aria-label="Шаг 3. Память задач"><span>Память задач</span></a><a class="spot" href="#s4" style="left:44.40%;top:62.99%" aria-label="Шаг 4. Профиль стиля"><span>Профиль стиля</span></a><a class="spot" href="#s5" style="left:47.33%;top:54.88%" aria-label="Шаг 5. Вторая нейросеть"><span>Вторая нейросеть</span></a><a class="spot" href="#s6" style="left:50.46%;top:46.58%" aria-label="Шаг 6. Дизайн-система"><span>Дизайн-система</span></a><a class="spot" href="#s7" style="left:53.71%;top:38.48%" aria-label="Шаг 7. Навыки"><span>Навыки</span></a><a class="spot" href="#s8" style="left:56.64%;top:30.37%" aria-label="Шаг 8. Нейросотрудники"><span>Нейросотрудники</span></a><a class="spot" href="#s9" style="left:59.70%;top:22.27%" aria-label="Шаг 9. Система в работе"><span>Система в работе</span></a></div></div><div class="h-tx"><h1>С чего начать свою <span class="sel">ИИ-систему</span></h1><p class="lead">Пособие для новичков: девять шагов, которые подходят для любой нейросети. Свой файл правил соберёшь прямо на этой странице.</p><div class="row"><a class="pill dark big" href="#s1">Начать с шага 1 →</a><a class="pill ghost2 big" href="#check">Где я сейчас</a></div><ul class="inside"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><span>9 шагов с примерами</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><span>промт для файла правил</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><span>тест «Где я сейчас»</span></li></ul></div></section>
+<section class="rv"><h2>Чем система отличается от чата</h2><div class="vs"><div class="vs-col chat"><div class="vs-h"><span class="tile sm grey" style="--t:#DB6E2C"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/></svg></span><b>Обычный чат</b></div><div class="vs-body"><div class="bub me long ap" style="--d:.1s"><span class="again">↻ каждый раз заново</span>Привет! Я дизайнер интерьеров, веду блог про ремонт для молодых семей. Пиши на «ты», дружелюбно, без канцелярита. Вот три моих поста для примера… Напиши пост про ошибки в планировке кухни.</div><div class="bub ai dull ap" style="--d:.6s"><span class="squig">Уникальная возможность преобразить вашу кухню! Рассказываем о ключевых ошибках, которые совершает каждый…</span></div></div><p class="vs-f bad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg><span>Каждый раз пишешь всё заново, а ответ всё равно звучит чужим.</span></p></div><div class="vs-mid"><span>vs</span></div><div class="vs-col sys"><div class="vs-h"><span class="tile sm" style="--t:#E9762B"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><b>Твоя система</b><span class="files"><span class="fchip" style="--d:0.9s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5v4h4"/></svg>CLAUDE.md</span><span class="fchip" style="--d:1.4s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5v4h4"/></svg>память</span><span class="fchip" style="--d:1.9s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5v4h4"/></svg>стиль</span></span></div><div class="vs-body"><div class="bub me short ap" style="--d:.3s">Напиши пост про ошибки в планировке кухни</div><ul class="ticks"><li class="tick" style="--d:0.9s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><span>прочитала правила</span></li><li class="tick" style="--d:1.4s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><span>взяла твой стиль</span></li><li class="tick" style="--d:1.9s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><span>нашла прошлый пост про кухню</span></li></ul><div class="bub ai warm ap" style="--d:2.6s">Кухня шесть метров, а хочется остров? Давай честно: он туда не влезет. Вот три ошибки, из-за которых кухня становится неудобной.</div></div><p class="vs-f good"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg><span>Одна фраза, и нейросеть уже знает, кто ты и как пишешь.</span></p></div></div><div class="plate"><div class="pl-tx"><h3>Поставить Claude Code или Codex ещё не значит собрать систему</h3><p>Многие уже установили их и работают там так же, как в чате. Загляни в свою рабочую папку:</p><ul class="pl-files"><li style="--d:0.0s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5v4h4"/></svg><span>файл правил</span><i>?</i></li><li style="--d:0.15s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5v4h4"/></svg><span>память о задачах</span><i>?</i></li><li style="--d:0.3s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5v4h4"/></svg><span>профиль стиля</span><i>?</i></li></ul><p class="pl-out">Если чего-то из этого нет, ты по-прежнему работаешь в чате, только в другом окне.</p></div><img class="pl-cube" src="img/cube-sit.webp" alt="" width="243" height="300" loading="lazy" decoding="async"></div></section>
+<section class="rv"><div class="any2"><div class="an-tx"><h2>Система работает в любой нейросети</h2><p class="tip">Правила, память и стиль лежат обычными файлами у тебя на компьютере. Если сменишь нейросеть, папка останется, и новая продолжит работу по тем же правилам.</p><p class="tip">Я показываю всё на Claude и Codex и держу их в одной папке: если Claude заблокирует аккаунт, Codex возьмёт работу на себя.</p></div><div class="an-vis" aria-hidden="true"><div class="slot"><figure class="aif a0"><img class="" src="img/cube-claude.webp" alt="" width="294" height="360" loading="lazy" decoding="async"></figure><figure class="aif a1"><img class="" src="img/cube-codex.webp" alt="" width="292" height="360" loading="lazy" decoding="async"></figure><figure class="aif a2"><img class="" src="img/cube-any.webp" alt="" width="288" height="360" loading="lazy" decoding="async"></figure></div><div class="beam"><i></i><i></i><i></i></div><div class="an-fold"><img class="fold" src="img/folder.webp" alt="" width="501" height="422" loading="lazy" decoding="async"><div class="fchips"><span>правила</span><span>память</span><span>стиль</span><span>навыки</span></div></div><ul class="an-l"><li class="l0"><b>Claude</b><span>читает CLAUDE.md</span></li><li class="l1"><b>Codex</b><span>читает AGENTS.md</span></li><li class="l2"><b>Любая нейросеть</b><span>ты прикладываешь файлы к чату</span></li></ul></div></div></section>
+<section id="route"><div class="sec-h rv"><h2>Девять шагов к своей системе</h2><p class="tip">Проходи их по порядку: каждый шаг опирается на предыдущий.</p></div><div class="route"><aside class="rail"><div class="rail-in"><p class="rail-h">Маршрут</p><ol><li><a href="#s1" data-n="1"><i>1</i><span>Рабочее место</span></a></li><li><a href="#s2" data-n="2"><i>2</i><span>Файл правил</span></a></li><li><a href="#s3" data-n="3"><i>3</i><span>Память задач</span></a></li><li><a href="#s4" data-n="4"><i>4</i><span>Профиль стиля</span></a></li><li><a href="#s5" data-n="5"><i>5</i><span>Вторая нейросеть</span></a></li><li><a href="#s6" data-n="6"><i>6</i><span>Дизайн-система</span></a></li><li><a href="#s7" data-n="7"><i>7</i><span>Навыки</span></a></li><li><a href="#s8" data-n="8"><i>8</i><span>Нейросотрудники</span></a></li><li><a href="#s9" data-n="9"><i>9</i><span>Система в работе</span></a></li></ol><div class="rail-bar"><i id="railFill"></i></div></div></aside><div class="rail-m" aria-hidden="true"><span id="rmN">Шаг 1 из 9</span><b id="rmName">Рабочее место</b><i><b id="rmFill"></b></i></div><div class="steps"><article class="step" id="s1" data-n="1"><div class="st-tx"><div class="st-top"><span class="tile " style="--t:#E9762B"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="st-n">Шаг 1 из 9</span></div><h3>Рабочее место</h3><p class="st-t">Claude Code или Codex на твоём компьютере. Нейросеть работает прямо в твоей папке и сама сохраняет в неё файлы.</p><div class="st-do"><span class="do-ic">→</span><div><b>С чего начать</b><p>Поставь Claude Code или Codex и открой в нём отдельную папку под свою работу.</p></div></div><p class="st-s"><b>Где застревают</b>на регистрации, оплате из России и блокировке аккаунтов.</p><p class="st-m"><span class="rec">Модули 1 и 2</span><span>Первые шаги в Claude и Codex, рабочее пространство</span></p></div><div class="st-demo"><div class="win d-win"><div class="tb"><i></i><i></i><i></i><span>Claude Code · ~/блог</span></div><div class="wb"><ul class="d-files"><li class="dir"><span class="tile sm" style="--t:#E9762B"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><b>блог/</b></li><li class="ap" style="--d:0.35s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5v4h4"/></svg><span>пост-про-кухню.md</span><em>новый</em></li><li class="ap" style="--d:0.8s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5v4h4"/></svg><span>контент-план.xlsx</span><em>новый</em></li><li class="ap" style="--d:1.25s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5v4h4"/></svg><span>презентация-для-клиента.html</span><em>новый</em></li></ul></div></div></div></article><article class="step hot" id="s2" data-n="2"><div class="st-tx"><div class="st-top"><span class="tile " style="--t:#DB6E2C"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/></svg></span><span class="st-n">Шаг 2 из 9</span><a class="mark" href="#win">Собери сейчас ↓</a></div><h3>Файл правил</h3><p class="st-t">Один текстовый файл о тебе и твоей работе. Нейросеть читает его перед каждой задачей.</p><div class="st-do"><span class="do-ic">→</span><div><b>С чего начать</b><p>Собери файл по промту ниже и положи в рабочую папку.</p></div></div><p class="st-s"><b>Где застревают</b>на общих пожеланиях вроде «пиши живо», которые нейросеть понимает по-своему.</p><p class="st-m"><span class="rec">Модуль 2</span><span>Рабочее пространство</span></p></div><div class="st-demo"><div class="win d-win"><div class="tb"><i></i><i></i><i></i><span>CLAUDE.md</span></div><div class="wb"><ul class="d-rules"><li class="ap" style="--d:0.2s"><b>Кто я</b><span>дизайнер интерьеров, веду блог про ремонт</span></li><li class="ap" style="--d:0.55s"><b>Для кого</b><span>молодые семьи с первой квартирой</span></li><li class="ap" style="--d:0.8999999999999999s"><b>Как пишу</b><span>на «ты», коротко, с примерами из проектов</span></li><li class="ap" style="--d:1.2499999999999998s"><b>Чего избегать</b><span>«уникальный», «на новом уровне»</span></li></ul></div></div></div></article><article class="step" id="s3" data-n="3"><div class="st-tx"><div class="st-top"><span class="tile " style="--t:#CF6529"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7.5" ry="3"/><path d="M4.5 6.5v5.5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6.5M4.5 12v5.5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V12"/></svg></span><span class="st-n">Шаг 3 из 9</span></div><h3>Память задач</h3><p class="st-t">После каждой задачи нейросеть записывает, что вы решили и сделали, и на следующий день продолжает с того же места.</p><div class="st-do"><span class="do-ic">→</span><div><b>С чего начать</b><p>В конце каждой задачи проси нейросеть записать итог в папку «память».</p></div></div><p class="st-s"><b>Где застревают</b>на одном длинном чате, где нейросеть со временем забывает начало.</p><p class="st-m"><span class="rec">Модуль 2</span><span>Рабочее пространство</span></p></div><div class="st-demo"><div class="d-mem"><div class="mem-card ap" style="--d:.2s"><span class="mem-d">04.12</span><p>пост про кухню: начать с ошибки про остров</p><small>память/04.12.md</small></div><div class="bub me ap" style="--d:.8s"><span class="mem-d">05.12</span>ты: «продолжаем пост про кухню»</div><div class="bub ai ap" style="--d:1.4s"><i class="okc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></i>нашла вчерашние решения, продолжаю со второй ошибки</div></div></div></article><article class="step" id="s4" data-n="4"><div class="st-tx"><div class="st-top"><span class="tile " style="--t:#A9653F"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="15" r="5.5"/></svg></span><span class="st-n">Шаг 4 из 9</span></div><h3>Профиль стиля</h3><p class="st-t">Нейросеть разбирает твои тексты и записывает, как ты пишешь, поэтому черновики выходят похожими на тебя.</p><div class="st-do"><span class="do-ic">→</span><div><b>С чего начать</b><p>Дай нейросети несколько своих лучших текстов и попроси описать, как ты пишешь.</p></div></div><p class="st-s"><b>Где застревают</b>на трёх постах «для примера», из которых нейросеть копирует темы и целые фразы.</p><p class="st-m"><span class="rec">Модуль 2</span><span>Рабочее пространство</span></p></div><div class="st-demo"><div class="d-style"><div class="sty bad ap" style="--d:.2s"><span class="lbl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>без профиля</span><p>Уникальная возможность преобразить вашу кухню!</p></div><div class="sty good ap" style="--d:.9s"><span class="lbl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg>с профилем</span><p>Кухня шесть метров, а хочется остров? Давай честно: не влезет.</p></div></div></div></article><article class="step" id="s5" data-n="5"><div class="st-tx"><div class="st-top"><span class="tile " style="--t:#2AA6CE"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17"/></svg></span><span class="st-n">Шаг 5 из 9</span></div><h3>Вторая нейросеть</h3><p class="st-t">Codex работает в той же папке, что и Claude, по тем же правилам. Ты делишь между ними задачи, а если Claude недоступен, Codex берёт всю работу на себя.</p><div class="st-do"><span class="do-ic">→</span><div><b>С чего начать</b><p>Открой Codex в той же папке и положи туда копию правил под именем AGENTS.md.</p></div></div><p class="st-s"><b>Где застревают</b>на правилах, которые обновили для одной нейросети и забыли для второй.</p><p class="st-m"><span class="rec">Модуль Codex</span><span>Вторая нейросеть</span></p></div><div class="st-demo"><div class="d-two"><div class="ai-card cl ap" style="--d:.2s"><span class="ai-n"><i></i>Claude</span><p>написал пост про кухню</p></div><div class="d-mid"><img class="mid-fold" src="img/folder.webp" alt="" width="501" height="422" loading="lazy" decoding="async"><span class="token"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5v4h4"/></svg></span></div><div class="ai-card cx ap" style="--d:.9s"><span class="ai-n"><i></i>Codex</span><p>нарисовал обложку и проверил ссылки</p></div></div></div></article><article class="step" id="s6" data-n="6"><div class="st-tx"><div class="st-top"><span class="tile " style="--t:#8C6A52"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><circle cx="17" cy="7" r="3.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><path d="M13.5 20.5 17 13.5l3.5 7z"/></svg></span><span class="st-n">Шаг 6 из 9</span></div><h3>Дизайн-система</h3><p class="st-t">По твоим цветам, шрифтам и шаблонам нейросеть собирает гайды, карусели и обложки в одном стиле.</p><div class="st-do"><span class="do-ic">→</span><div><b>С чего начать</b><p>Собери в один файл свои цвета, шрифты и пару удачных обложек.</p></div></div><p class="st-s"><b>Где застревают</b>на просьбе «сделай красиво», после которой каждый раз получается новый стиль.</p><p class="st-m"><span class="rec">Модуль 3</span><span>Дизайн-система</span></p></div><div class="st-demo"><div class="d-design"><div class="pal ap" style="--d:.1s"><i style="background:#EE7A2E"></i><i style="background:#F4EBDD"></i><i style="background:#3A2C26"></i><i style="background:#2A9FC9"></i><b class="aa">Aa</b><small>Onest · 3 шаблона</small></div><div class="fan"><div class="mini ap s0" style="--d:0.4s"><b>Планировка кухни</b><span></span><span class="w2"></span></div><div class="mini ap s1" style="--d:0.65s"><b>3 ошибки</b><span></span><span class="w2"></span></div><div class="mini ap s2" style="--d:0.9s"><b>Остров</b><span></span><span class="w2"></span></div></div></div></div></article><article class="step" id="s7" data-n="7"><div class="st-tx"><div class="st-top"><span class="tile " style="--t:#5B4A40"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l9-11h-6.5z"/></svg></span><span class="st-n">Шаг 7 из 9</span></div><h3>Навыки</h3><p class="st-t">Для частой задачи есть инструкция по шагам, и ты запускаешь её одной фразой.</p><div class="st-do"><span class="do-ic">→</span><div><b>С чего начать</b><p>Выбери задачу, которую делаешь каждую неделю, и запиши её шаги в один файл.</p></div></div><p class="st-s"><b>Где застревают</b>на одном навыке под всё сразу, который нейросеть включает невпопад.</p><p class="st-m"><span class="rec">Модуль 4</span><span>Свой навык</span></p></div><div class="st-demo"><div class="d-skill"><div class="cmd ap" style="--d:.15s"><span>сделай карусель из этого поста</span><kbd>Enter ↵</kbd></div><div class="arrow ap" style="--d:.7s">↓</div><div class="row5"><div class="mini sm ap" style="--d:1.0s"><b></b><span></span><span class="w2"></span></div><div class="mini sm ap" style="--d:1.18s"><b></b><span></span><span class="w2"></span></div><div class="mini sm ap" style="--d:1.3599999999999999s"><b></b><span></span><span class="w2"></span></div><div class="mini sm ap" style="--d:1.54s"><b></b><span></span><span class="w2"></span></div><div class="mini sm ap" style="--d:1.72s"><b></b><span></span><span class="w2"></span></div></div></div></div></article><article class="step" id="s8" data-n="8"><div class="st-tx"><div class="st-top"><span class="tile " style="--t:#44606F"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8.5" r="3.2"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M2.8 19c.5-3.4 2.8-5.2 5.7-5.2s5.2 1.8 5.7 5.2M14.6 14.2c3.1-.6 5.6 1 6.4 4.4"/></svg></span><span class="st-n">Шаг 8 из 9</span></div><h3>Нейросотрудники</h3><p class="st-t">У каждого сотрудника своя роль и свои правила: ассистент ведёт план недели, контент-менеджер пишет посты, редактор их проверяет.</p><div class="st-do"><span class="do-ic">→</span><div><b>С чего начать</b><p>Начни с одного редактора, который проверяет тексты по твоим правилам.</p></div></div><p class="st-s"><b>Где застревают</b>на одном сотруднике «на всё», за которым приходится по кругу править одни и те же ошибки.</p><p class="st-m"><span class="rec">Модуль 5</span><span>Нейросотрудники</span></p></div><div class="st-demo"><div class="d-team"><ul><li class="ap" style="--d:0.2s"><img class="tm-av" src="img/ag-miron.webp" alt="" width="320" height="301" loading="lazy" decoding="async"><b>ассистент</b><small>план недели</small></li><li class="ap" style="--d:0.55s"><img class="tm-av" src="img/ag-tenni.webp" alt="" width="320" height="268" loading="lazy" decoding="async"><b>контент-менеджер</b><small>черновик поста</small></li><li class="ap" style="--d:0.8999999999999999s"><img class="tm-av" src="img/ag-rina.webp" alt="" width="320" height="317" loading="lazy" decoding="async"><b>редактор</b><small>проверил по правилам</small></li><li class="ap" style="--d:1.2499999999999998s"><span class="tm-you">ты</span><b>ты</b><small>утверждаешь</small></li></ul><span class="tm-line"><i></i></span></div></div></article><article class="step" id="s9" data-n="9"><div class="st-tx"><div class="st-top"><span class="tile " style="--t:#2F8FB0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 4 3.5 11l5.6 2 1.9 6 3.2-4 4.3 3.2z"/><path d="m9.1 13 6.4-5"/></svg></span><span class="st-n">Шаг 9 из 9</span></div><h3>Система в работе</h3><p class="st-t">Система выходит за пределы папки: сайт по своей ссылке, КП под нового клиента, ассистент в Telegram.</p><div class="st-do"><span class="do-ic">→</span><div><b>С чего начать</b><p>Выбери сайт, КП или бота и собери его по своим правилам и в своём стиле.</p></div></div><p class="st-s"><b>Где застревают</b>на боте или сайте, за которые взялись раньше правил и стиля, поэтому результат выходит безликим.</p><p class="st-m"><span class="rec">Модули 6 и 7</span><span>Сайт, презентация и КП, ассистент в Telegram</span></p></div><div class="st-demo"><div class="d-phone"><div class="phone"><div class="ph-top"><span class="ph-av"><img class="" src="img/ag-miron.webp" alt="" width="320" height="301" loading="lazy" decoding="async"></span><b>Ассистент</b><small>бот</small></div><div class="ph-body"><div class="voice ap" style="--d:.2s"><span class="play">▶</span><span class="wave"><i style="height:6px"></i><i style="height:12px"></i><i style="height:18px"></i><i style="height:9px"></i><i style="height:14px"></i><i style="height:20px"></i><i style="height:11px"></i><i style="height:7px"></i><i style="height:16px"></i><i style="height:10px"></i><i style="height:5px"></i><i style="height:13px"></i><i style="height:8px"></i></span><small>0:07</small></div><div class="bub ai ap" style="--d:1.1s"><i class="okc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></i>Записала задачу: позвонить подрядчику, пятница 10:00</div></div></div><div class="ph-chips"><span class="ap" style="--d:1.6s"><span class="tile sm" style="--t:#3F6F86"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.2"/><path d="M3 9h18M6.5 6.8h.01M9 6.8h.01"/></svg></span>твой-сайт.ru</span><span class="ap" style="--d:1.9s"><span class="tile sm" style="--t:#DB6E2C"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/></svg></span>КП для клиента.pdf</span></div></div></div></article></div></div></section>
+<section class="rv"><div class="quick" id="win"><div class="q-l"><h2>Собери файл правил прямо сейчас</h2><p class="tip">Это шаг 2, и для него хватит одного чата в любой нейросети.</p><ol class="q-steps"><li class="ap" style="--d:0.1s"><span class="qn">1</span><div><b>Скопируй промт</b><span>и вставь его в любую нейросеть</span></div></li><li class="ap" style="--d:0.30000000000000004s"><span class="qn">2</span><div><b>Ответь на 10 вопросов</b><span>по одному, своими словами</span></div></li><li class="ap" style="--d:0.5s"><span class="qn">3</span><div><b>Сохрани файл</b><span>CLAUDE.md для Claude Code, AGENTS.md для Codex, инструкции проекта для чата</span></div></li><li class="ap" style="--d:0.7000000000000001s"><span class="qn">4</span><div><b>Сравни</b><span>дай одну задачу без файла и с файлом</span></div></li></ol></div><div class="q-r"><div class="pwin"><div class="ptb"><span class="pdots"><i></i><i></i><i></i></span><span>промт-файл-правил.txt</span><button class="pill sm" type="button" data-copy="promptText">Скопировать промт</button></div><div class="pv clip" id="pv"><pre id="promptText">Помоги мне собрать файл правил. Это инструкция, которую нейросеть будет читать перед каждой моей задачей.
+
+Задай мне 10 вопросов по одному. Следующий вопрос задавай только после моего ответа.
+1. Чем я занимаюсь и что продаю.
+2. Мои клиенты или читатели: кто они, чего хотят, что их раздражает.
+3. Какие задачи я буду отдавать тебе чаще всего.
+4. Где выходят мои тексты: соцсети, рассылка, сайт, переписка с клиентами.
+5. Как я обращаюсь к читателю: на «ты» или на «вы».
+6. Какие слова и обороты я не выношу.
+7. Пример моего текста, который мне нравится. Я вставлю его целиком.
+8. Что проверять в ответе перед тем, как показать его мне.
+9. Какие факты обо мне нельзя придумывать: цифры, имена, истории клиентов.
+10. Что ещё важно знать о моей работе.
+
+После десятого ответа собери файл в формате Markdown с разделами «Кто я», «Для кого я работаю», «Частые задачи», «Как я пишу», «Чего избегать», «Проверка перед ответом». Каждое правило пиши одной строкой и утвердительно. Используй только мои ответы и ничего не добавляй от себя.</pre><button class="pill ghost-d" type="button" id="more" data-open="Развернуть промт ↓" data-close="Свернуть ↑">Развернуть промт ↓</button></div></div></div><a class="bridge" href="#prak"><span>Файл правил — первый слой системы. Память, стиль, навыки и сотрудников ты собираешь на практикуме по шагам, на своих задачах.</span><i>→</i></a></div></section>
+<section class="rv" id="check"><div class="sec-h"><h2>Где ты сейчас</h2><p class="tip">Нажми на шаги, которые у тебя уже работают, и сразу увидишь результат.</p></div><div class="ck2"><div class="ck-l"><div class="tiles"><button class="ct" type="button" aria-pressed="false" data-i="0"><span class="tile " style="--t:#E9762B"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="ct-n">Шаг 1</span><b>Рабочее место</b><small>Нейросеть работает в моей папке</small><span class="ct-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span></button><button class="ct" type="button" aria-pressed="false" data-i="1"><span class="tile " style="--t:#DB6E2C"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/></svg></span><span class="ct-n">Шаг 2</span><b>Файл правил</b><small>Нейросеть сама читает мой файл правил</small><span class="ct-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span></button><button class="ct" type="button" aria-pressed="false" data-i="2"><span class="tile " style="--t:#CF6529"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7.5" ry="3"/><path d="M4.5 6.5v5.5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6.5M4.5 12v5.5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V12"/></svg></span><span class="ct-n">Шаг 3</span><b>Память задач</b><small>Нейросеть помнит прошлые задачи</small><span class="ct-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span></button><button class="ct" type="button" aria-pressed="false" data-i="3"><span class="tile " style="--t:#A9653F"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="15" r="5.5"/></svg></span><span class="ct-n">Шаг 4</span><b>Профиль стиля</b><small>Черновики похожи на мои тексты</small><span class="ct-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span></button><button class="ct" type="button" aria-pressed="false" data-i="4"><span class="tile " style="--t:#2AA6CE"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17"/></svg></span><span class="ct-n">Шаг 5</span><b>Вторая нейросеть</b><small>Вторая нейросеть работает в той же папке</small><span class="ct-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span></button><button class="ct" type="button" aria-pressed="false" data-i="5"><span class="tile " style="--t:#8C6A52"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><circle cx="17" cy="7" r="3.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><path d="M13.5 20.5 17 13.5l3.5 7z"/></svg></span><span class="ct-n">Шаг 6</span><b>Дизайн-система</b><small>Материалы выходят в одном моём стиле</small><span class="ct-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span></button><button class="ct" type="button" aria-pressed="false" data-i="6"><span class="tile " style="--t:#5B4A40"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l9-11h-6.5z"/></svg></span><span class="ct-n">Шаг 7</span><b>Навыки</b><small>Частую задачу я запускаю одной фразой</small><span class="ct-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span></button><button class="ct" type="button" aria-pressed="false" data-i="7"><span class="tile " style="--t:#44606F"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8.5" r="3.2"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M2.8 19c.5-3.4 2.8-5.2 5.7-5.2s5.2 1.8 5.7 5.2M14.6 14.2c3.1-.6 5.6 1 6.4 4.4"/></svg></span><span class="ct-n">Шаг 8</span><b>Нейросотрудники</b><small>У меня есть сотрудник со своей ролью</small><span class="ct-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span></button><button class="ct" type="button" aria-pressed="false" data-i="8"><span class="tile " style="--t:#2F8FB0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 4 3.5 11l5.6 2 1.9 6 3.2-4 4.3 3.2z"/><path d="m9.1 13 6.4-5"/></svg></span><span class="ct-n">Шаг 9</span><b>Система в работе</b><small>Есть сайт, КП или бот в Telegram</small><span class="ct-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9 17.5 20 6.5"/></svg></span></button></div><div class="ck-act"><button class="pill ghost2" type="button" id="none">У меня пока ничего из этого нет</button><button class="pill ghost2" type="button" id="reset" hidden>↺ Сбросить</button></div></div><div class="res" id="res" aria-live="polite"><div class="r-top"><div class="r-ring"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="r0"/><circle cx="60" cy="60" r="50" class="r1" id="ring"/></svg><div class="ring-n"><b id="nN">0</b><small>из 9</small></div></div><div class="r-head"><h3 class="verdict" id="verdict"></h3><p class="r-t" id="rText">Отмечай шаги, и здесь появится твой результат.</p></div></div><div id="rBody" hidden><div class="nx" id="nx"><p class="lab">Твой следующий шаг</p><a class="nx-row" id="nxRow" href="#s1"></a><p class="nx-s" id="nxStuck"></p></div><p class="r-p" id="rPrak"></p><a class="pill or big wide" href="#prak">Хочу на практикум ↓</a><p class="r-code until"><b>DEC10</b>−10 % на практикум в записи до 15 декабря</p></div><img class="r-joy" src="img/cube-joy.webp" alt="" width="300" height="269" loading="lazy" decoding="async"></div></div></section>
+<section class="rv"><div class="team"><div class="tm-tx"><h2>Как это выглядит у меня</h2><p class="tip">В моей рабочей папке десять нейросотрудников, и все они читают одни и те же правила, память и стиль.</p></div><div class="carousel" id="car" tabindex="0" aria-roledescription="карусель" aria-label="Команда нейросотрудников"><ul class="ring3" id="ring3"><li class="ag" data-i="0"><img class="ag-img" src="img/ag-miron.webp" alt="Мирон, ассистент" width="320" height="301" loading="lazy" decoding="async"></li><li class="ag" data-i="1"><img class="ag-img" src="img/ag-jess.webp" alt="Джесс, продюсер" width="320" height="311" loading="lazy" decoding="async"></li><li class="ag" data-i="2"><img class="ag-img" src="img/ag-scylla.webp" alt="Сцилла, сценарии рилсов" width="309" height="320" loading="lazy" decoding="async"></li><li class="ag" data-i="3"><img class="ag-img" src="img/ag-rina.webp" alt="Рина, редактор" width="320" height="317" loading="lazy" decoding="async"></li><li class="ag" data-i="4"><img class="ag-img" src="img/ag-cassie.webp" alt="Кэсси, карусели" width="311" height="320" loading="lazy" decoding="async"></li><li class="ag" data-i="5"><img class="ag-img" src="img/ag-tenni.webp" alt="Тенни, посты в Telegram" width="320" height="268" loading="lazy" decoding="async"></li><li class="ag" data-i="6"><img class="ag-img" src="img/ag-tredi.webp" alt="Треди, посты в Threads" width="320" height="304" loading="lazy" decoding="async"></li><li class="ag" data-i="7"><img class="ag-img" src="img/ag-ada.webp" alt="Ада, аналитика" width="320" height="295" loading="lazy" decoding="async"></li><li class="ag" data-i="8"><img class="ag-img" src="img/ag-monti.webp" alt="Монти, монтаж рилсов" width="320" height="276" loading="lazy" decoding="async"></li><li class="ag" data-i="9"><img class="ag-img" src="img/ag-kira.webp" alt="Кира, методист" width="213" height="320" loading="lazy" decoding="async"></li></ul><div class="floor"></div></div><div class="car-cap"><button class="cbtn" type="button" id="prev" aria-label="Назад">←</button><div class="cap-tx" aria-live="polite"><b id="agName"></b><span id="agRole"></span></div><button class="cbtn" type="button" id="next" aria-label="Дальше">→</button></div><div class="dots" id="dots"><i data-i=0></i><i data-i=1></i><i data-i=2></i><i data-i=3></i><i data-i=4></i><i data-i=5></i><i data-i=6></i><i data-i=7></i><i data-i=8></i><i data-i=9></i></div></div></section>
+<section class="rv"><div class="prak" id="prak"><div class="pk-photo"><img class="dphoto" src="img/diana.webp" alt="Диана Миронова" width="506" height="760" loading="lazy" decoding="async"><div class="ph-cap"><b>Диана Миронова</b><span>ИИ-продюсер, веду блог вместе со своей командой агентов</span></div><img class="ph-cube" src="img/cube-peek.webp" alt="" width="300" height="203" loading="lazy" decoding="async"></div><div class="pk-main"><h2>Пройди все девять шагов вместе со мной</h2><p class="tip until">Практикум в записи: собери систему с ИИ-агентами для любой нейросети. Каждый шаг я показываю на экране в Claude и Codex, а ты повторяешь его на своих задачах в удобном темпе.</p><p class="tip after" hidden>Все девять шагов я показываю на экране в записи практикума.</p><p class="mods-h">Что внутри</p><ol class="mods"><li class="ap" style="--d:0.0s"><span class="mk">Модуль 0</span><b>Вводный</b><em>маршрут под твои задачи</em></li><li class="ap" style="--d:0.07s"><span class="mk">Модуль 1</span><b>Первые шаги в Claude и Codex</b><em>шаг 1: рабочее место</em></li><li class="ap" style="--d:0.14s"><span class="mk">Модуль 2</span><b>Рабочее пространство</b><em>шаги 1–4: рабочее место, файл правил, память задач, профиль стиля</em></li><li class="ap" style="--d:0.21000000000000002s"><span class="mk">Модуль Codex</span><b>Вторая нейросеть</b><em>шаг 5: вторая нейросеть</em></li><li class="ap" style="--d:0.28s"><span class="mk">Модуль 3</span><b>Дизайн-система</b><em>шаг 6: дизайн-система</em></li><li class="ap" style="--d:0.35000000000000003s"><span class="mk">Модуль 4</span><b>Свой навык</b><em>шаг 7: навыки</em></li><li class="ap" style="--d:0.42000000000000004s"><span class="mk">Модуль 5</span><b>Нейросотрудники</b><em>шаг 8: нейросотрудники</em></li><li class="ap" style="--d:0.49000000000000005s"><span class="mk">Модуль 6</span><b>Сайт, презентация и КП</b><em>шаг 9: система в работе</em></li><li class="ap" style="--d:0.56s"><span class="mk">Модуль 7</span><b>Ассистент в Telegram</b><em>шаг 9: система в работе</em></li></ol><div class="buy"><div class="coupon until"><div class="cp-l"><small>промокод</small><b id="codeText">DEC10</b></div><div class="cp-r"><span>−10 % на практикум в записи до 15 декабря</span><button class="pill sm dark" type="button" data-copy="codeText">Скопировать</button></div></div><a class="pill or big wide" href="https://t.me/mironova_dii_bot" target="_blank" rel="noopener">Хочу на практикум →</a></div></div></div></section>
+<section class="rv"><div class="works"><h3>Что собрали ученики</h3><div class="marq"><div class="mq"><figure class="wk"><img class="wk-img" src="img/work-yana.webp" alt="Яна: сайт своего марафона за полтора дня" width="900" height="675" loading="lazy" decoding="async"><figcaption><b>Яна</b><span>сайт своего марафона за полтора дня</span></figcaption></figure><figure class="wk"><img class="wk-img" src="img/work-nastya.webp" alt="Настя: сайт с памятками для клиентов за четыре часа" width="900" height="675" loading="lazy" decoding="async"><figcaption><b>Настя</b><span>сайт с памятками для клиентов за четыре часа</span></figcaption></figure><figure class="wk"><img class="wk-img" src="img/work-irina-car.webp" alt="Ирина: карусели для блога в своём стиле" width="560" height="700" loading="lazy" decoding="async"><figcaption><b>Ирина</b><span>карусели для блога в своём стиле</span></figcaption></figure><figure class="wk"><img class="wk-img" src="img/work-alena.webp" alt="Алёна: прототип сайта для клиента в Codex" width="900" height="587" loading="lazy" decoding="async"><figcaption><b>Алёна</b><span>прототип сайта для клиента в Codex</span></figcaption></figure><figure class="wk"><img class="wk-img" src="img/work-irina-club.webp" alt="Ирина: сайт своего клуба" width="900" height="675" loading="lazy" decoding="async"><figcaption><b>Ирина</b><span>сайт своего клуба</span></figcaption></figure><figure class="wk"><img class="wk-img" src="img/work-irina-dog.webp" alt="Ирина, кинолог: карусели и презентации в одном стиле" width="560" height="700" loading="lazy" decoding="async"><figcaption><b>Ирина, кинолог</b><span>карусели и презентации в одном стиле</span></figcaption></figure><figure class="wk" aria-hidden="true"><img class="wk-img" src="img/work-yana.webp" alt="Яна: сайт своего марафона за полтора дня" width="900" height="675" loading="lazy" decoding="async"><figcaption><b>Яна</b><span>сайт своего марафона за полтора дня</span></figcaption></figure><figure class="wk" aria-hidden="true"><img class="wk-img" src="img/work-nastya.webp" alt="Настя: сайт с памятками для клиентов за четыре часа" width="900" height="675" loading="lazy" decoding="async"><figcaption><b>Настя</b><span>сайт с памятками для клиентов за четыре часа</span></figcaption></figure><figure class="wk" aria-hidden="true"><img class="wk-img" src="img/work-irina-car.webp" alt="Ирина: карусели для блога в своём стиле" width="560" height="700" loading="lazy" decoding="async"><figcaption><b>Ирина</b><span>карусели для блога в своём стиле</span></figcaption></figure><figure class="wk" aria-hidden="true"><img class="wk-img" src="img/work-alena.webp" alt="Алёна: прототип сайта для клиента в Codex" width="900" height="587" loading="lazy" decoding="async"><figcaption><b>Алёна</b><span>прототип сайта для клиента в Codex</span></figcaption></figure><figure class="wk" aria-hidden="true"><img class="wk-img" src="img/work-irina-club.webp" alt="Ирина: сайт своего клуба" width="900" height="675" loading="lazy" decoding="async"><figcaption><b>Ирина</b><span>сайт своего клуба</span></figcaption></figure><figure class="wk" aria-hidden="true"><img class="wk-img" src="img/work-irina-dog.webp" alt="Ирина, кинолог: карусели и презентации в одном стиле" width="560" height="700" loading="lazy" decoding="async"><figcaption><b>Ирина, кинолог</b><span>карусели и презентации в одном стиле</span></figcaption></figure></div></div></div></section>
+<section class="rv"><div class="revs2"><h3>Что пишут ученики</h3><div class="rv-grid"><figure class="rvw"><img class="" src="img/rev-tatiana.webp" alt="Отзыв ученика практикума" width="627" height="724" loading="lazy" decoding="async"><svg viewBox="0 0 627 724" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" style="--d:0.3s" d="M432 227 C483 230 551 225 602 228"/><path pathLength="1" style="--d:0.6499999999999999s" d="M12 257 C151 260 335 255 474 258"/></svg></figure><figure class="rvw"><img class="" src="img/rev-alena.webp" alt="Отзыв ученика практикума" width="488" height="858" loading="lazy" decoding="async"><svg viewBox="0 0 488 858" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" style="--d:0.3s" d="M50 260 C177 263 347 258 475 261"/><path pathLength="1" style="--d:0.6499999999999999s" d="M12 290 C109 293 238 288 335 291"/><path pathLength="1" style="--d:1.0s" d="M12 422 C134 425 296 420 418 423"/><path pathLength="1" style="--d:1.3499999999999999s" d="M12 452 C70 455 147 450 205 453"/></svg></figure><figure class="rvw"><img class="" src="img/rev-ivan.webp" alt="Отзыв ученика практикума" width="696" height="576" loading="lazy" decoding="async"><svg viewBox="0 0 696 576" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" style="--d:0.3s" d="M12 224 C98 227 213 222 299 225"/><path pathLength="1" style="--d:0.6499999999999999s" d="M270 284 C393 287 557 282 680 285"/><path pathLength="1" style="--d:1.0s" d="M12 314 C101 317 220 312 310 315"/></svg></figure><figure class="rvw"><img class="" src="img/rev-ekaterina.webp" alt="Отзыв ученика практикума" width="627" height="974" loading="lazy" decoding="async"><svg viewBox="0 0 627 974" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" style="--d:0.3s" d="M345 502 C425 505 532 500 612 503"/><path pathLength="1" style="--d:0.6499999999999999s" d="M12 533 C117 536 257 531 362 534"/><path pathLength="1" style="--d:1.0s" d="M300 759 C393 762 518 757 612 760"/><path pathLength="1" style="--d:1.3499999999999999s" d="M12 792 C115 795 252 790 355 793"/></svg></figure></div></div></section>
+<footer>Диана Миронова · Telegram-канал <a href="https://t.me/mironova_dii" target="_blank" rel="noopener">@mironova_dii</a></footer>
+</main>
+<a class="float" id="float" href="#res" hidden>Твой результат: <b id="fN">0</b> из 9 ↓</a>
+<script>
+{
+const D={"steps": [{"n": 1, "name": "Рабочее место", "stuck": "на регистрации, оплате из России и блокировке аккаунтов.", "mod": "Модули 1 и 2 · Первые шаги в Claude и Codex, рабочее пространство", "icon": "space"}, {"n": 2, "name": "Файл правил", "stuck": "на общих пожеланиях вроде «пиши живо», которые нейросеть понимает по-своему.", "mod": "Модуль 2 · Рабочее пространство", "icon": "rules"}, {"n": 3, "name": "Память задач", "stuck": "на одном длинном чате, где нейросеть со временем забывает начало.", "mod": "Модуль 2 · Рабочее пространство", "icon": "memory"}, {"n": 4, "name": "Профиль стиля", "stuck": "на трёх постах «для примера», из которых нейросеть копирует темы и целые фразы.", "mod": "Модуль 2 · Рабочее пространство", "icon": "style"}, {"n": 5, "name": "Вторая нейросеть", "stuck": "на правилах, которые обновили для одной нейросети и забыли для второй.", "mod": "Модуль Codex · Вторая нейросеть", "icon": "codex"}, {"n": 6, "name": "Дизайн-система", "stuck": "на просьбе «сделай красиво», после которой каждый раз получается новый стиль.", "mod": "Модуль 3 · Дизайн-система", "icon": "design"}, {"n": 7, "name": "Навыки", "stuck": "на одном навыке под всё сразу, который нейросеть включает невпопад.", "mod": "Модуль 4 · Свой навык", "icon": "skills"}, {"n": 8, "name": "Нейросотрудники", "stuck": "на одном сотруднике «на всё», за которым приходится по кругу править одни и те же ошибки.", "mod": "Модуль 5 · Нейросотрудники", "icon": "team"}, {"n": 9, "name": "Система в работе", "stuck": "на боте или сайте, за которые взялись раньше правил и стиля, поэтому результат выходит безликим.", "mod": "Модули 6 и 7 · Сайт, презентация и КП, ассистент в Telegram", "icon": "out"}], "tiers": [{"v": "Система пока живёт в чате", "t": "Нейросеть каждый раз начинает с нуля, а всю работу держишь в голове ты. Собери сегодня файл правил по промту выше.", "p": "Первые модули практикума как раз про это: от регистрации и оплаты из России до папки, где Claude знает твои правила, помнит задачи и пишет похоже на тебя."}, {"v": "Фундамент заложен", "t": "Нейросеть уже знает твои правила, но оформление и частые задачи пока на тебе.", "p": "Дальше на практикуме идут вторая нейросеть, дизайн-система и навыки. После них ты запускаешь частые задачи одной фразой."}, {"v": "Система почти собрана", "t": "Осталось передать работу сотрудникам и вывести систему за пределы папки.", "p": "Модули про нейросотрудников, сайт, КП и ассистента в Telegram есть в записи практикума, проходи их в своём темпе."}, {"v": "У тебя уже работает система", "t": "Все девять шагов отмечены. Похоже, ты собираешь систему давно и всерьёз.", "p": "Сверь её с моей: на практикуме я показываю на экране свои правила, память и то, как правлю работу сотрудников. Возможно, заберёшь пару приёмов себе."}], "hint": "Отмечай шаги, и здесь появится твой результат.", "stuck": "Здесь застревают", "team": [{"n": "Мирон", "r": "ассистент"}, {"n": "Джесс", "r": "продюсер"}, {"n": "Сцилла", "r": "сценарии рилсов"}, {"n": "Рина", "r": "редактор"}, {"n": "Кэсси", "r": "карусели"}, {"n": "Тенни", "r": "посты в Telegram"}, {"n": "Треди", "r": "посты в Threads"}, {"n": "Ада", "r": "аналитика"}, {"n": "Монти", "r": "монтаж рилсов"}, {"n": "Кира", "r": "методист"}]},IC={"space": "<span class=\"tile sm\" style=\"--t:#E9762B\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7.5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg></span>", "rules": "<span class=\"tile sm\" style=\"--t:#DB6E2C\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z\"/><path d=\"M14 3.5v4h4M9 12h6M9 15.5h6\"/></svg></span>", "memory": "<span class=\"tile sm\" style=\"--t:#CF6529\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><ellipse cx=\"12\" cy=\"6.5\" rx=\"7.5\" ry=\"3\"/><path d=\"M4.5 6.5v5.5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6.5M4.5 12v5.5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V12\"/></svg></span>", "style": "<span class=\"tile sm\" style=\"--t:#A9653F\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"9\" r=\"5.5\"/><circle cx=\"15\" cy=\"15\" r=\"5.5\"/></svg></span>", "codex": "<span class=\"tile sm\" style=\"--t:#2AA6CE\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"4.5\" width=\"18\" height=\"15\" rx=\"2.2\"/><path d=\"m7 9.5 3 2.5-3 2.5M12.5 15H17\"/></svg></span>", "design": "<span class=\"tile sm\" style=\"--t:#8C6A52\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1.6\"/><circle cx=\"17\" cy=\"7\" r=\"3.5\"/><rect x=\"3.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1.6\"/><path d=\"M13.5 20.5 17 13.5l3.5 7z\"/></svg></span>", "skills": "<span class=\"tile sm\" style=\"--t:#5B4A40\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 3 5 13.5h6L10 21l9-11h-6.5z\"/></svg></span>", "team": "<span class=\"tile sm\" style=\"--t:#44606F\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"8.5\" cy=\"8.5\" r=\"3.2\"/><circle cx=\"16.5\" cy=\"9.5\" r=\"2.6\"/><path d=\"M2.8 19c.5-3.4 2.8-5.2 5.7-5.2s5.2 1.8 5.7 5.2M14.6 14.2c3.1-.6 5.6 1 6.4 4.4\"/></svg></span>", "site": "<span class=\"tile sm\" style=\"--t:#3F6F86\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"4.5\" width=\"18\" height=\"15\" rx=\"2.2\"/><path d=\"M3 9h18M6.5 6.8h.01M9 6.8h.01\"/></svg></span>", "out": "<span class=\"tile sm\" style=\"--t:#2F8FB0\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20.5 4 3.5 11l5.6 2 1.9 6 3.2-4 4.3 3.2z\"/><path d=\"m9.1 13 6.4-5\"/></svg></span>"},KEY='sistema-v2',C=2*Math.PI*50;
+const $=id=>document.getElementById(id),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.documentElement.classList.add('js');
+/* появление при прокрутке */
+const seen=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');seen.unobserve(x.target);}}),{threshold:.18,rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('.rv,.step,.vs,.any2,.rvw').forEach(s=>seen.observe(s));
+/* маршрут: текущий шаг и полоса */
+const stepsEls=[...document.querySelectorAll('.step')],railLinks=[...document.querySelectorAll('.rail a')];
+function railUpdate(){
+  const mid=innerHeight*.45;let cur=0;
+  stepsEls.forEach((s,i)=>{if(s.getBoundingClientRect().top<mid)cur=i;});
+  railLinks.forEach((a,i)=>{a.classList.toggle('on',i===cur);a.classList.toggle('done',i<cur);});
+  const first=stepsEls[0].getBoundingClientRect(),last=stepsEls[8].getBoundingClientRect();
+  const p=Math.min(1,Math.max(0,(mid-first.top)/(last.bottom-first.top)));
+  $('railFill').style.height=(p*100)+'%';$('rmFill').style.width=(p*100)+'%';
+  $('rmN').textContent='Шаг '+(cur+1)+' из 9';$('rmName').textContent=D.steps[cur].name;
+  const r=document.querySelector('.steps').getBoundingClientRect();
+  document.querySelector('.rail-m').classList.toggle('show',r.top<60&&r.bottom>160);
+}
+addEventListener('scroll',railUpdate,{passive:true});addEventListener('resize',railUpdate);railUpdate();
+/* самопроверка */
+const tilesEl=[...document.querySelectorAll('.ct')];
+let st={a:Array(9).fill(false),touched:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.a)&&s.a.length===9)st=s;}catch(_){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(_){}}
+$('ring').style.strokeDasharray=C;
+function render(){
+  tilesEl.forEach((b,i)=>{b.setAttribute('aria-pressed',String(!!st.a[i]));});
+  const n=st.a.filter(Boolean).length;
+  $('nN').textContent=n;$('ring').style.strokeDashoffset=C*(1-n/9);$('ring').classList.toggle('full',n===9);
+  $('reset').hidden=!st.touched;$('none').hidden=st.touched;
+  $('res').classList.toggle('on',st.touched);$('res').classList.toggle('top',n===9);
+  if(!st.touched){$('verdict').textContent='';$('rText').textContent=D.hint;$('rBody').hidden=true;flt();return;}
+  const T=D.tiers[n<=2?0:n<=5?1:n<=8?2:3];
+  $('verdict').textContent=T.v;$('rText').textContent=T.t;$('rPrak').textContent=T.p;$('rBody').hidden=false;
+  const left=D.steps.filter((s,i)=>!st.a[i]);
+  $('nx').hidden=!left.length;
+  if(left.length){const s=left[0];$('nxRow').href='#s'+s.n;
+    $('nxRow').innerHTML=IC[s.icon]+'<b></b><span class="rec"></span>';
+    $('nxRow').querySelector('b').textContent='Шаг '+s.n+'. '+s.name;$('nxRow').querySelector('.rec').textContent=s.mod;
+    $('nxStuck').textContent=D.stuck+' '+s.stuck;}
+  flt();
+}
+let resVis=false,ckVis=false;
+new IntersectionObserver(es=>{resVis=es[0].isIntersecting;flt();},{threshold:.3}).observe($('res'));
+new IntersectionObserver(es=>{ckVis=es[0].isIntersecting;flt();}).observe(document.querySelector('.tiles'));
+function flt(){$('fN').textContent=st.a.filter(Boolean).length;$('float').hidden=!(st.touched&&ckVis&&!resVis&&innerWidth<901);}
+tilesEl.forEach((b,i)=>b.addEventListener('click',()=>{st.a[i]=!st.a[i];st.touched=true;save();render();if(!RM){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');}}));
+$('none').addEventListener('click',()=>{st.a=Array(9).fill(false);st.touched=true;save();render();});
+$('reset').addEventListener('click',()=>{st={a:Array(9).fill(false),touched:false};save();render();});
+render();
+/* промт */
+$('more').addEventListener('click',()=>{const c=$('pv').classList.toggle('clip');$('more').textContent=c?$('more').dataset.open:$('more').dataset.close;});
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{
+  const pre=$(b.dataset.copy),txt=pre.textContent,old=b.textContent;
+  const done=t=>{b.textContent=t;b.classList.add('ok');setTimeout(()=>{b.textContent=old;b.classList.remove('ok');},1800);};
+  const sel=()=>{$('pv')&&$('pv').classList.remove('clip');const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);done('Выделила, скопируй');};
+  try{navigator.clipboard.writeText(txt).then(()=>done('Скопировано ✓'),sel);}catch(_){sel();}
+}));
+/* команда: круговой слайдер */
+const ags=[...document.querySelectorAll('.ag')],N=ags.length,car=$('car');
+let pos=0,target=0,raf=0,auto=0,hold=false;
+function layout(){
+  const R=car.clientWidth*.40,cx=car.clientWidth/2;
+  ags.forEach((el,i)=>{
+    let d=((i-pos)%N+N)%N;if(d>N/2)d-=N;
+    const a=d*2*Math.PI/N,z=Math.cos(a),x=Math.sin(a)*R;
+    const k=.42+.58*((z+1)/2);
+    el.style.transform=`translate(-50%,0) translateX(${x}px) translateY(${(1-z)*-26}px) scale(${k})`;
+    el.style.zIndex=String(Math.round(z*100)+100);el.style.opacity=String(Math.max(0,Math.min(1,(z+.45)/1.2)));el.style.pointerEvents=z<-.2?'none':'';
+    el.style.filter=z>.95?'none':`saturate(${.55+.45*z})`;
+  });
+  const f=((Math.round(pos)%N)+N)%N;
+  $('agName').textContent=D.team[f].n;$('agRole').textContent=D.team[f].r;
+  document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i===f));
+}
+function tick(){pos+=(target-pos)*(RM?1:.12);if(Math.abs(target-pos)<.001)pos=target;layout();if(pos!==target)raf=requestAnimationFrame(tick);else raf=0;}
+function go(t){target=t;if(!raf)raf=requestAnimationFrame(tick);}
+function startAuto(){if(RM)return;clearInterval(auto);auto=setInterval(()=>{if(!hold)go(Math.round(target)+1);},2600);}
+$('next').addEventListener('click',()=>{go(Math.round(target)+1);startAuto();});
+$('prev').addEventListener('click',()=>{go(Math.round(target)-1);startAuto();});
+document.querySelectorAll('#dots i').forEach((d,i)=>d.addEventListener('click',()=>{const f=((Math.round(target)%N)+N)%N;let s=i-f;if(s>N/2)s-=N;if(s<-N/2)s+=N;go(Math.round(target)+s);startAuto();}));
+ags.forEach((el,i)=>el.addEventListener('click',()=>{const f=((Math.round(target)%N)+N)%N;let s=i-f;if(s>N/2)s-=N;if(s<-N/2)s+=N;go(Math.round(target)+s);startAuto();}));
+car.addEventListener('mouseenter',()=>hold=true);car.addEventListener('mouseleave',()=>hold=false);
+car.addEventListener('keydown',ev=>{if(ev.key==='ArrowRight'){go(Math.round(target)+1);startAuto();}if(ev.key==='ArrowLeft'){go(Math.round(target)-1);startAuto();}});
+let sx=null;car.addEventListener('pointerdown',ev=>{sx=ev.clientX;hold=true;});
+addEventListener('pointerup',ev=>{if(sx!==null){const dx=ev.clientX-sx;if(Math.abs(dx)>30)go(Math.round(target)+(dx<0?1:-1));sx=null;hold=false;startAuto();}});
+new IntersectionObserver(es=>{if(es[0].isIntersecting)startAuto();else clearInterval(auto);}).observe(car);
+addEventListener('resize',layout);layout();
+/* срок промокода */
+if(Date.now()>Date.parse('2026-12-15T23:59:59+03:00')){document.querySelectorAll('.until').forEach(x=>x.hidden=true);document.querySelectorAll('.after').forEach(x=>x.hidden=false);}
+}
+</script>
+</body>
+</html>
